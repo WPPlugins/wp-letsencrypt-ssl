@@ -84,6 +84,10 @@ class WPLE_Admin
             //settings saved
             add_action('admin_notices', array($this, 'wple_success_notice'));
         }
+        //since 7.8.1
+        if ($this->wple_not_dismissed('advancedsecurity')) {
+            add_action('admin_notices', [$this, 'wple_advancedsecurity_notice']);
+        }
         /** Admin Notices End */
         add_action('wple_show_reviewrequest', array($this, 'wple_set_review_flag'));
         add_action('wple_show_mxalert', array($this, 'wple_set_mxerror_flag'));
@@ -560,10 +564,10 @@ class WPLE_Admin
      */
     public function wple_upgrade_block(&$html)
     {
-        $upgradeurl = 'https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=upgrade&utm_campaign=wpencryption';
-        ///$upgradeurl = admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd&billing_cycle_selector=responsive_list' );
+        $upgradeurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=upgrade&utm_campaign=wpencryption';
+        ///$upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd&billing_cycle_selector=responsive_list');
+        ///$nopricing = get_option('wple_no_pricing'); //always false now
         $nopricing = false;
-        //gdy
         $cp = get_option('wple_have_cpanel');
         // if (FALSE === $nopricing && !$cp) { //not gdy & not cpanel
         //   $nopricing = rand(0, 1);
@@ -581,6 +585,8 @@ class WPLE_Admin
         if (FALSE !== $cp && $cp) {
             $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <b>CPANEL</b>! Why struggle with manual SSL renewal every 90 days? - Enjoy 100% automation with PRO version.</strong>';
             ///$upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd');
+        } else {
+            $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! Your site is on <b>' . esc_html($_SERVER['SERVER_SOFTWARE']) . '</b> server! Why struggle with manual SSL renewal every 90 days? - Enjoy 100% automation with PRO version.</strong>';
         }
         $compareurl = 'https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption';
         //$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
@@ -1027,8 +1033,8 @@ class WPLE_Admin
         <h4 class="pricing-intro-subhead">Purchase once and use for lifetime - Trusted Globally by <b>250,000+</b> WordPress Users (Looking for <a href="<?php
                                                                                                                                                             echo esc_url_raw(admin_url('/admin.php?page=wp_encryption&gopro=3'));
                                                                                                                                                             ?>">Annual</a> | <a href="<?php
-                                                                                                                                                                                        echo esc_url_raw(admin_url('/admin.php?page=wp_encryption&gopro=2'));
-                                                                                                                                                                                        ?>">Unlimited Sites License?</a>)</h4>
+                                    echo esc_url_raw(admin_url('/admin.php?page=wp_encryption&gopro=2'));
+                                    ?>">Unlimited Sites License?</a>)</h4>
 
         <div style="text-align:center">
             <img src="<?php
@@ -1394,5 +1400,31 @@ class WPLE_Admin
         echo '<style>a[href="admin.php?page=wp_encryption-pricing"] {
             display: none !important;
         }</style>';
+    }
+
+    public function wple_advancedsecurity_notice()
+    {
+        $desc = 'Checkout our brand new Advanced Security page with most important security features and scanners including Malware & integrity scanner, Vulnerability scanner.';
+        $html = '<div class="notice notice-info wple-admin-review advancedsecurity">
+      <div class="wple-review-box">
+        <span class="wple-notice-dismiss" data-context="advancedsecurity" title="dismiss">X Dismiss</span>
+        <img src="' . WPLE_URL . 'admin/assets/symbol.png"/>
+        <span><strong>[NEW] Introducing Advanced Security Page with Security Score</strong><p>' . WPLE_Trait::wple_kses($desc) . '</p></span>  
+      </div>      
+        <a class="wple-lets-review wplerevbtn" href="' . admin_url('/admin.php?page=wp_encryption_security') . '">' . esc_html__('View Details', 'wp-letsencrypt-ssl') . '</a>
+      
+    </div>';
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe because all dynamic data is escaped
+        echo $html;
+    }
+
+    private function wple_not_dismissed($context)
+    {
+        $dismissed = get_option('wple_dismissed_notices');
+        $dismissed = (is_array($dismissed) ? $dismissed : array());
+        if (array_search($context, $dismissed) === false) {
+            return true;
+        }
+        return false;
     }
 }
