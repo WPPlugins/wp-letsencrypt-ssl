@@ -1,13 +1,13 @@
 === WP Encryption - One Click Free SSL Certificate & SSL / HTTPS Redirect, Security & SSL Scan ===
 Contributors: gowebsmarty, gwsharsha
-Tags: free ssl,ssl,https,https redirect,security,force https
+Tags: free ssl,ssl,https,https redirect,force https,security
 Requires at least: 5.4
 License: GPL3
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 7.8.2
+Stable tag: 7.8.3
 
-Lifetime SSL solution - Install free SSL certificate & enable HTTPS redirect, HTTPS mail, fix SSL errors, SSL score, Advanced Security & SSL monitoring.
+Lifetime SSL solution – Install free SSL certificate & enable HTTPS redirect, Advanced security, Unlock every premium feature other plugins charge for — Free.
 
 == Description ==
 
@@ -27,6 +27,7 @@ https://youtu.be/jrkFwFH7r6o
 * Advanced security headers & SSL monitoring
 * Top notch one to one priority support - Live Chat, Email, Premium Support Forum
 * SSL installation help for non-cPanel sites
+* Login security via passkeys (powered by WebAuthn) - No passwords. No brute force. Log in with passkeys protected by your browser or password manager — fast, secure, and frictionless.
 * Automated daily vulnerability scanning & reporting.
 * Automated daily malware & integrity scan
 * Instant notification for threats & security issues
@@ -38,6 +39,7 @@ https://youtu.be/jrkFwFH7r6o
 https://youtu.be/aKvvVlAlZ14
 
 == FREE SSL PLUGIN FEATURES ==
+* Unlock every premium feature other plugins charge for — absolutely Free.
 * Verify domain ownership and generate free SSL certificate
 * Secure webmail and email with HTTPS
 * Download generated SSL certificate, key and Intermediate certificate files
@@ -170,6 +172,23 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.5.3 =
+* Setting to disable X-Powered-By header
+
+= 7.8.5.2 =
+* translation improvements
+
+= 7.8.5.1 =
+* freemius hooks & custom css
+
+= 7.8.5.0 =
+* React compatibility fix
+
+= 7.8.4 =
+* PRO - LicenseID missing issue fix for CERT PANEL
+* PRO - Fixed SSL renewal issue for SSL installation via sub-directory site
+* Include www checkbox issue resolved
 
 = 7.8.2 =
 * HTTPS setup wizard for free
