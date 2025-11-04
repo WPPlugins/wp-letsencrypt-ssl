@@ -4,7 +4,7 @@
  * @package WP Encryption
  *
  * @author     WP Encryption
- * @copyright  Copyright (C) 2019-2024, WP Encryption
+ * @copyright  Copyright (C) 2019-2025, WP Encryption
  * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3
  * @link       https://wpencryption.com
  * @since      Class available since Release 5.0.0
@@ -103,16 +103,6 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             'wp_encryption_mixed_scanner',
             [$this, 'wple_mixed_scanner_page']
         );
-        //}
-        //since 7.8.2
-        add_submenu_page(
-            'options.php',
-            'Setup Wizard',
-            __( 'Setup Wizard', 'wp-letsencrypt-ssl' ),
-            'manage_options',
-            'wp_encryption_setup_wizard',
-            [$this, 'wple_setup_wizard_page']
-        );
         add_submenu_page(
             'options.php',
             'Debug log',
@@ -180,7 +170,7 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             [$this, 'wple_upgrade_page']
         );
         global $submenu;
-        if ( is_array( $submenu ) ) {
+        if ( is_array( $submenu ) && array_key_exists( 'wp_encryption', $submenu ) ) {
             foreach ( $submenu['wp_encryption'] as $key => $val ) {
                 if ( in_array( 'wp_encryption_upgrade', $val ) ) {
                     $submenu['wp_encryption'][$key][0] = '<span style="color:#adff2f">' . esc_html( $submenu['wp_encryption'][$key][0] ) . '</span>';
@@ -1721,16 +1711,6 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
         //   $html .= '<div class="wple-hire-expert"><a href="https://wpencryption.com/hire-ssl-expert/?utm_campaign=wpencryptionsite&utm_medium=hiresslexpert&utm_source=upgradeblock" target="_blank">Too busy? <b>Hire an expert</b> for secure migration to HTTPS (<b>ONE YEAR PRO LICENSE FREE</b>) <span class="dashicons dashicons-external"></span></a></div>';
         // }
         $html .= '</div><!--wple-upgradepro-->';
-    }
-
-    public function wple_setup_wizard_page() {
-        $html = '<h2>' . esc_html__( 'Setup Wizard', 'wp-letsencrypt-ssl' ) . '</h2>';
-        $html .= '<div id="wple-setup-wrapper">
-        <p style="text-align:center;margin:-20px 20px 40px;">This wizard will guide you through the setup process while analyzing & validating your SSL certificate and enforcing HTTPS throughout the site.</p>
-        <div id="wple-setup-wizard">...</div>
-        </div>';
-        $this->wple_upgrade_promo_block( $html );
-        $this->generate_page( $html );
     }
 
 }
