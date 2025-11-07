@@ -64,8 +64,8 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
         $notifications = ( FALSE !== $ecount ? '<span class="awaiting-mod">' . (int) $ecount . '</span>' : '' );
         add_submenu_page(
             'wp_encryption',
-            'SSL Health and Headers',
-            __( 'SSL Health and Headers', 'wp-letsencrypt-ssl' ) . ' ' . $notifications . '',
+            'SSL Score and Headers',
+            __( 'SSL Score and Headers', 'wp-letsencrypt-ssl' ) . ' ' . $notifications . '',
             'manage_options',
             'wp_encryption_ssl_health',
             [$this, 'wple_sslhealth_page']
@@ -77,6 +77,14 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             'manage_options',
             'wp_encryption_security',
             [$this, 'wple_security_page']
+        );
+        add_submenu_page(
+            'wp_encryption',
+            'Login Security - Passkeys(PRO)',
+            __( 'Login Security - Passkeys', 'wp-letsencrypt-ssl' ),
+            'manage_options',
+            'wp_encryption_login_security',
+            [$this, 'wple_login_security_page']
         );
         add_submenu_page(
             'wp_encryption',
@@ -174,12 +182,17 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             foreach ( $submenu['wp_encryption'] as $key => $val ) {
                 if ( in_array( 'wp_encryption_upgrade', $val ) ) {
                     $submenu['wp_encryption'][$key][0] = '<span style="color:#adff2f">' . esc_html( $submenu['wp_encryption'][$key][0] ) . '</span>';
-                    $submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=upgradepro&utm_campaign=wpencryption';
+                    $submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=upgradepro&utm_campaign=wpencryption#pricing';
                     //medium=admin in june
                     ///$submenu['wp_encryption'][$key][2] = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd&billing_cycle_selector=responsive_list');
                 } else {
-                    if ( in_array( 'wp_encryption', $val ) ) {
-                        $submenu['wp_encryption'][$key][0] = 'Install SSL';
+                    if ( in_array( 'wp_encryption_login_security', $val ) ) {
+                        //$submenu['wp_encryption'][$key][0] = '<span style="color:#adff2f">' . esc_html($submenu['wp_encryption'][$key][0]) . '</span>';
+                        ///$submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=loginsecurity&utm_campaign=wpencryption';
+                    } else {
+                        if ( in_array( 'wp_encryption', $val ) ) {
+                            $submenu['wp_encryption'][$key][0] = 'Install SSL';
+                        }
                     }
                 }
             }
@@ -1374,7 +1387,7 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             }
             $vuln_table .= '</tbody>
       </table>';
-            $vuln_table .= '<div class="wple-vuln-pro">Above vulnerablities might exist on your site since many days!. Upgrade to Pro version & be notified as soon as a vulnerability is found in automated DAILY scan.</div>';
+            $vuln_table .= '<div class="wple-vuln-pro">' . esc_html__( 'Potential vulnerabilities may have existed on your site for days—undetected. Upgrade to the Pro version and get instant alerts the moment a threat is found, thanks to our automated daily security scans.', 'wp-letsencrypt-ssl' ) . '</div>';
         }
         $vuln_style = '';
         if ( !get_option( 'wple_vulnerability_scan' ) ) {
@@ -1479,8 +1492,12 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
                 'desc'  => 'RSS & Atom feeds can be used to read your site content and even site scraping. If you are not using feeds to share your site content, you can disable it here.',
             ],
             'deny_php_uploads'          => [
-                'label' => 'Deny php execution in uploads directory',
-                'desc'  => 'Deny execution of any php files inside wp-content/uploads/ directory which is meant for images & files.',
+                'label' => __( 'Deny php execution in uploads directory', 'wp-letsencrypt-ssl' ),
+                'desc'  => __( 'Deny execution of any php files inside wp-content/uploads/ directory which is meant for images & files.', 'wp-letsencrypt-ssl' ),
+            ],
+            'disable_poweredby'         => [
+                'label' => __( 'Disable X-Powered-By header', 'wp-letsencrypt-ssl' ),
+                'desc'  => __( 'Remove the X-Powered-By header from HTTP responses to prevent information disclosure.', 'wp-letsencrypt-ssl' ),
             ],
         );
         $output = '<form id="wple-security-settings" data-update="' . wp_create_nonce( 'wple_security' ) . '">
@@ -1541,6 +1558,10 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
                     } else {
                         if ( $key == 'disable_directory_listing' ) {
                             $security_class->wple_disable_directory_listing( true );
+                        } else {
+                            if ( $key == 'disable_poweredby' ) {
+                                $security_class->wple_disable_x_poweredby_header( true );
+                            }
                         }
                     }
                 }
@@ -1559,6 +1580,9 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
         }
         if ( in_array( 'disable_directory_listing', $prevopts ) && !in_array( 'disable_directory_listing', $save ) ) {
             $security_class->wple_disable_directory_listing( false );
+        }
+        if ( in_array( 'disable_poweredby', $prevopts ) && !in_array( 'disable_poweredby', $save ) ) {
+            $security_class->wple_disable_x_poweredby_header( false );
         }
         update_option( 'wple_security_settings', $save );
         echo 1;
@@ -1711,6 +1735,38 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
         //   $html .= '<div class="wple-hire-expert"><a href="https://wpencryption.com/hire-ssl-expert/?utm_campaign=wpencryptionsite&utm_medium=hiresslexpert&utm_source=upgradeblock" target="_blank">Too busy? <b>Hire an expert</b> for secure migration to HTTPS (<b>ONE YEAR PRO LICENSE FREE</b>) <span class="dashicons dashicons-external"></span></a></div>';
         // }
         $html .= '</div><!--wple-upgradepro-->';
+    }
+
+    /**
+     * Login security page
+     * 
+     * @since 7.8.5.3a
+     * @return void
+     */
+    public function wple_login_security_page() {
+        $html = '<div id="wple-ssl-health" class="wple-login-security">';
+        $actions_ul = '<ul><li>
+        <span>
+          <h4>Passwordlesss secure login using passkeys</h4>
+          <small></small>
+        </span>
+        <button class="wple-actions">Enable</button>
+        </li></ul>
+
+      <span class="wple-premium-actions">
+      <span>
+      <p>' . esc_html__( 'No passwords. No brute force. Just secure, frictionless login with passkey-based WebAuthn - powered by your browser and protected by fingerprint, Face ID, or device PIN.', 'wp-letsencrypt-ssl' ) . '</p>
+      <a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=loginsecurity&utm_campaign=wpencryption">' . esc_html__( 'Go Pro', 'wp-letsencrypt-ssl' ) . '</a>
+      </span>
+      </span>';
+        $html .= '<div class="wple-ssl-settings wple-loginsecurity" style="width: 100% !important; min-height: 300px;">
+        <div style="text-align: center; padding: 20px;"><img src="' . WPLE_URL . '/admin/assets/wple-login.png" style="max-width:250px"/></div>
+        <div id="wple-sec-actions">
+        ' . $actions_ul . '    
+        </div>
+        </div>';
+        $html .= '</div>';
+        echo $html;
     }
 
 }

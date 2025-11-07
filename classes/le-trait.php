@@ -486,6 +486,28 @@ class WPLE_Trait {
     }
 
     /**
+     * Disable X-Powered-By header
+     * 
+     * @since 7.8.5.3
+     */
+    public static function disable_xpoweredby_header() {
+        $rule = "Header always unset X-Powered-By" . "\n";
+        $finalrule = preg_replace( "/\n+/", "\n", $rule );
+        return $finalrule;
+    }
+
+    public static function wple_remove_xpoweredby() {
+        if ( is_writable( ABSPATH . '.htaccess' ) ) {
+            $htaccess = file_get_contents( ABSPATH . '.htaccess' );
+            $group = "/#\\s?BEGIN\\s?WP_Encryption_Disable_XPoweredBy.*?#\\s?END\\s?WP_Encryption_Disable_XPoweredBy/s";
+            if ( preg_match( $group, $htaccess ) ) {
+                $modhtaccess = preg_replace( $group, "", $htaccess );
+                file_put_contents( ABSPATH . '.htaccess', $modhtaccess );
+            }
+        }
+    }
+
+    /**
      * cPanel existence check
      * mx header support check
      *   
@@ -571,7 +593,7 @@ class WPLE_Trait {
         }
         //ready
         $myssl = $sslinfo['info'];
-        $grade = ( array_key_exists( 'grade', $myssl['endpoints'][0] ) ? $myssl['endpoints'][0]['grade'] : '' );
+        $grade = ( array_key_exists( 'endpoints', $myssl ) && array_key_exists( 'grade', $myssl['endpoints'][0] ) ? $myssl['endpoints'][0]['grade'] : '' );
         if ( $grade == '' && isset( $myssl['endpoints'][1] ) ) {
             $grade = ( array_key_exists( 'grade', $myssl['endpoints'][1] ) ? $myssl['endpoints'][1]['grade'] : '' );
         }
@@ -859,7 +881,7 @@ class WPLE_Trait {
                     //in progress
                     return [
                         'status' => 'inprogress',
-                        'info'   => $res['endpoints'][0]['statusDetailsMessage'],
+                        'info'   => ( array_key_exists( 'endpoints', $res ) ? ( isset( $res['endpoints'][0]['statusDetailsMessage'] ) ? $res['endpoints'][0]['statusDetailsMessage'] : '' ) : '' ),
                     ];
                 }
             }
@@ -901,6 +923,8 @@ class WPLE_Trait {
                 $to = date( 'd-m-Y', $validTo / 1000 );
                 update_option( 'wple_ssllabs_expiry', strtotime( $to ) );
                 //since 7.7.7 IMP
+                WPLE_Trait::ssl_expired_email( $to );
+                //since 7.8.5.2
                 $tenDaysToExpiry = strtotime( '-10 day', strtotime( $to ) );
                 if ( strtotime( 'now' ) >= $tenDaysToExpiry ) {
                     //already in last 10 days to expiry
@@ -935,6 +959,36 @@ class WPLE_Trait {
         } else {
             //re-check status after 15mins
             wp_schedule_single_event( time() + 900, 'wple_ssl_expiry_update', array('recheck_status') );
+        }
+    }
+
+    public static function ssl_expired_email( $expiry_date ) {
+        $expiry_timestamp = strtotime( $expiry_date );
+        $current_timestamp = time();
+        $expired_past3days = strtotime( '+3 days', $current_timestamp );
+        if ( $current_timestamp >= $expiry_timestamp && $current_timestamp <= $expired_past3days ) {
+            $opts = get_option( 'wple_opts' );
+            $to = ( isset( $opts['email'] ) && !empty( $opts['email'] ) ? sanitize_email( $opts['email'] ) : get_option( 'admin_email' ) );
+            $subject = sprintf( esc_html__( 'URGENT: SSL Certificate for %s Has Expired', 'wp-letsencrypt-ssl' ), str_ireplace( array('https://', 'http://'), array('', ''), site_url() ) );
+            $headers = array('Content-Type: text/html; charset=UTF-8');
+            $body = 'Hello,<br /><br />';
+            $body .= '<p>SSL certificate for your site ' . esc_html( site_url() ) . ' has expired, causing your site to show an INSECURE warning. Act fast and renew your SSL before losing potential traffic. Here\'s how you can instantly renew SSL with a click of button using PRO version:</p><br /><br />';
+            $body .= '<ol>';
+            $body .= '<li>Upgrade and activate PRO version via <a href="' . admin_url( '/admin.php?page=wp_encryption-pricing' ) . '">Upgrade Page</a> (Clicking on <b>Advanced > Proceed to insecure site</b> option shown on your browser)</li>';
+            $body .= '<li>If HSTS prevents access, try a different browser or device to reach wp-admin.</li>';
+            $body .= '<li>Once PRO is active, go to the <b>Install SSL</b> page and run the install SSL form.</li>';
+            $body .= '<li>Our plugin handles domain verification and SSL installation automatically.</li>';
+            $body .= '<li>Your site will be secure again in minutes — with <b>auto-renewal enabled</b> going forward.</li>';
+            $body .= '</ol><br />';
+            $body .= '<p>Kind regards,<br/>WP Encryption Team</p><br /><br />';
+            if ( function_exists( 'wp_mail' ) ) {
+                wp_mail(
+                    $to,
+                    $subject,
+                    $body,
+                    $headers
+                );
+            }
         }
     }
 

@@ -5,7 +5,7 @@ Requires at least: 5.4
 License: GPL3
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 7.8.5.1
+Stable tag: 7.8.5.4
 
 Lifetime SSL solution – Install free SSL certificate & enable HTTPS redirect, Advanced security, Unlock every premium feature other plugins charge for — Free.
 
@@ -27,6 +27,7 @@ https://youtu.be/jrkFwFH7r6o
 * Advanced security headers & SSL monitoring
 * Top notch one to one priority support - Live Chat, Email, Premium Support Forum
 * SSL installation help for non-cPanel sites
+* Login security via passkeys (powered by WebAuthn) - No passwords. No brute force. Log in with passkeys protected by your browser or password manager — fast, secure, and frictionless.
 * Automated daily vulnerability scanning & reporting.
 * Automated daily malware & integrity scan
 * Instant notification for threats & security issues
@@ -73,7 +74,7 @@ Safeguard your site from cross-site scripting attacks, clickjacking, MIME sniffi
 
 * SSL encryption ensures protection against man-in-middle attacks by securely encrypting the data transfer between client and your server.
 
-== Why does My WordPress site need SSL? ==
+== Top Reasons Your WordPress Site Needs an SSL Certificate ==
 1. SEO Benefit: Major search engines like Google ranks SSL enabled sites higher compared to non SSL sites. Thus bringing more organic traffic for your site.
 
 2. Data Encryption: Data transmission between server and visitor are securely encrypted on a SSL site thus avoiding any data hijacks in-between the transmission(Ex: personal information, credit card information).
@@ -171,6 +172,13 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.5.4 =
+* Skipped ignored versions
+* php warning fix
+* security setting to disable X-Powered-By header
+* login security page
+
 
 = 7.8.5.1 =
 * freemius hooks & custom css
