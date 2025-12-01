@@ -89,7 +89,7 @@ class WPLE_Admin {
         add_action( 'wple_show_mxalert', array($this, 'wple_set_mxerror_flag') );
         add_action( 'wple_ssl_reminder_notice', [$this, 'wple_start_show_reminder'] );
         //hide default pricing page for non-premium
-        add_action( 'admin_head', [$this, 'wple_hide_default_pricing'] );
+        ///add_action('admin_head', [$this, 'wple_hide_default_pricing']);
         add_action( 'wple_init_ssllabs', [$this, 'wple_initialize_ssllabs'] );
         add_action( 'wple_ssl_expiry_update', [$this, 'wple_update_expiry_ssllabs'] );
         //daily once cron
@@ -143,6 +143,24 @@ class WPLE_Admin {
             WPLE_PLUGIN_VER,
             false
         );
+        if ( get_transient( 'wple_survey_pending' ) ) {
+            wp_enqueue_script(
+                WPLE_NAME . '-interests',
+                WPLE_URL . 'admin/interests/dist/bundle.js',
+                array(
+                    'react',
+                    'react-dom',
+                    'wp-element',
+                    'wp-i18n'
+                ),
+                WPLE_PLUGIN_VER,
+                false
+            );
+            wp_localize_script( WPLE_NAME . '-interests', 'WPLESURVEY', [
+                'ajax' => admin_url( 'admin-ajax.php' ),
+                'nc'   => wp_create_nonce( 'wple-survey' ),
+            ] );
+        }
     }
 
     /**
@@ -301,7 +319,8 @@ class WPLE_Admin {
                 "</strong>"
             ) . '</p>';
         }
-        $html .= '<div id="wple-sslgen">
+        $html .= '<div id="wple-interests-survey"></div>
+        <div id="wple-sslgen">
     <h2>' . $formheader . '</h2>
     <div style="text-align: center; margin-top: -30px; font-size: 16px; display: block; width: 100%; margin-bottom: 40px;"><a style="text-decoration-style:dashed;text-decoration-thickness: from-font;" href="' . admin_url( 'admin.php?page=wp_encryption_faq#howitworks' ) . '">How it works?</a></div>';
         if ( is_multisite() && !wple_fs()->can_use_premium_code__premium_only() ) {

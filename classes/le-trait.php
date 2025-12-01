@@ -316,23 +316,29 @@ class WPLE_Trait {
         $rule .= "<IfModule mod_rewrite.c>" . "\n";
         $rule .= "RewriteEngine on" . "\n";
         $rule .= "RewriteCond %{HTTPS} !=on [NC]" . "\n";
-        if ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https' ) {
+        // If a proxy sets any of these headers, add a complementary RewriteCond so the redirect only fires
+        // when the proxy header does NOT indicate HTTPS.
+        if ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) {
+            // header typically contains 'http' or 'https'
             $rule .= "RewriteCond %{HTTP:X-Forwarded-Proto} !https" . "\n";
-        } elseif ( isset( $_SERVER['HTTP_X_PROTO'] ) && $_SERVER['HTTP_X_PROTO'] == 'SSL' ) {
+        } elseif ( isset( $_SERVER['HTTP_X_PROTO'] ) ) {
             $rule .= "RewriteCond %{HTTP:X-Proto} !SSL" . "\n";
-        } elseif ( isset( $_SERVER['HTTP_X_FORWARDED_SSL'] ) && $_SERVER['HTTP_X_FORWARDED_SSL'] == 'on' ) {
-            $rule .= "RewriteCond %{HTTP:X-Forwarded-SSL} !on" . "\n";
-        } elseif ( isset( $_SERVER['HTTP_X_FORWARDED_SSL'] ) && $_SERVER['HTTP_X_FORWARDED_SSL'] == '1' ) {
-            $rule .= "RewriteCond %{HTTP:X-Forwarded-SSL} !=1" . "\n";
-        } elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) || $spmode ) {
-            $rule .= "RewriteCond %{HTTP:X-Forwarded-FOR} ^\$" . "\n";
-        } elseif ( isset( $_SERVER['HTTP_CF_VISITOR'] ) && $_SERVER['HTTP_CF_VISITOR'] == 'https' ) {
-            $rule .= "RewriteCond %{HTTP:CF-Visitor} '" . '"scheme":"http"' . "'" . "\n";
-        } elseif ( isset( $_SERVER['SERVER_PORT'] ) && '443' == $_SERVER['SERVER_PORT'] ) {
-            $rule .= "RewriteCond %{SERVER_PORT} !443" . "\n";
-        } elseif ( isset( $_SERVER['HTTP_CLOUDFRONT_FORWARDED_PROTO'] ) && $_SERVER['HTTP_CLOUDFRONT_FORWARDED_PROTO'] == 'https' ) {
+        } elseif ( isset( $_SERVER['HTTP_X_FORWARDED_SSL'] ) ) {
+            // X-Forwarded-SSL can be 'on' or '1' depending on proxy; only redirect if it's neither
+            $rule .= "RewriteCond %{HTTP:X-Forwarded-SSL} !(on|1)" . "\n";
+        } elseif ( $spmode || isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+            // special proxy mode or presence of X-Forwarded-For: ensure we don't redirect when proxied
+            $rule .= "RewriteCond %{HTTP:X-Forwarded-For} ^\$" . "\n";
+        } elseif ( isset( $_SERVER['HTTP_CF_VISITOR'] ) ) {
+            // Cloudflare sends JSON like {"scheme":"https"} - avoid redirect when scheme is https
+            $rule .= 'RewriteCond %{HTTP:CF-Visitor} !\\"scheme\\":\\"https\\"' . "\n";
+        } elseif ( isset( $_SERVER['HTTP_CLOUDFRONT_FORWARDED_PROTO'] ) ) {
+            // CloudFront header normally contains 'https'
             $rule .= "RewriteCond %{HTTP:CloudFront-Forwarded-Proto} !https" . "\n";
-        } elseif ( isset( $_ENV['HTTPS'] ) && 'on' == $_ENV['HTTPS'] ) {
+        } elseif ( isset( $_SERVER['SERVER_PORT'] ) && '443' == $_SERVER['SERVER_PORT'] ) {
+            // If server port is 443, ensure redirect doesn't run
+            $rule .= "RewriteCond %{SERVER_PORT} !443" . "\n";
+        } elseif ( isset( $_ENV['HTTPS'] ) && strtolower( $_ENV['HTTPS'] ) == 'on' ) {
             $rule .= "RewriteCond %{ENV:HTTPS} !=on" . "\n";
         }
         if ( is_multisite() ) {

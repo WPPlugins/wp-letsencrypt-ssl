@@ -3,11 +3,11 @@ Contributors: gowebsmarty, gwsharsha
 Tags: free ssl,ssl,https,https redirect,force https,security
 Requires at least: 5.4
 License: GPL3
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 7.0
-Stable tag: 7.8.5.4
+Stable tag: 7.8.5.5
 
-Lifetime SSL solution – Install free SSL certificate & enable HTTPS redirect, Advanced security, Unlock every premium feature other plugins charge for — Free.
+Lifetime SSL solution - Free SSL certificate & HTTPS redirect, resolve insecure site, fix SSL errors, SSL score, SSL monitoring, Malware & Vulnerabilities scan.
 
 == Description ==
 
@@ -73,6 +73,11 @@ Safeguard your site from cross-site scripting attacks, clickjacking, MIME sniffi
 * Free domain validated (DV) SSL certificates are provided by Let's Encrypt (A non profit Global certificate Authority).
 
 * SSL encryption ensures protection against man-in-middle attacks by securely encrypting the data transfer between client and your server.
+
+== Optimized for Cloudflare and Reverse Proxies ==
+* Forcing HTTPS using the .htaccess method prevents redirect loops when your site is behind Cloudflare.
+
+* Compatible with reverse proxies and load balancers — avoids redirection conflicts.
 
 == Top Reasons Your WordPress Site Needs an SSL Certificate ==
 1. SEO Benefit: Major search engines like Google ranks SSL enabled sites higher compared to non SSL sites. Thus bringing more organic traffic for your site.
@@ -172,6 +177,9 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.5.5 =
+* Cloudflare compatibility improvements
 
 = 7.8.5.4 =
 * Skipped ignored versions

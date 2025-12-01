@@ -169,14 +169,7 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             'wp_encryption_reset',
             [$this, 'wple_tools_block']
         );
-        add_submenu_page(
-            'wp_encryption',
-            'Upgrade to Premium',
-            __( 'Upgrade to Premium', 'wp-letsencrypt-ssl' ),
-            'manage_options',
-            'wp_encryption_upgrade',
-            [$this, 'wple_upgrade_page']
-        );
+        ///add_submenu_page('wp_encryption', 'Upgrade to Premium', __('Upgrade to Premium', 'wp-letsencrypt-ssl'), 'manage_options', 'wp_encryption_upgrade', [$this, 'wple_upgrade_page']);
         global $submenu;
         if ( is_array( $submenu ) && array_key_exists( 'wp_encryption', $submenu ) ) {
             foreach ( $submenu['wp_encryption'] as $key => $val ) {
@@ -288,11 +281,30 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             $leopts = get_option( 'wple_opts' );
             $prevforce = ( isset( $leopts['force_ssl'] ) ? $leopts['force_ssl'] : 0 );
             $leopts['force_ssl'] = (int) $_POST['wple_forcessl'];
-            if ( !$client && $leopts['force_ssl'] != 0 && !is_ssl() ) {
+            //reverse proxy / loadbalancer detection
+            $reverseproxy = false;
+            if ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) {
+                $reverseproxy = true;
+            } elseif ( isset( $_SERVER['HTTP_X_PROTO'] ) ) {
+                $reverseproxy = true;
+            } elseif ( isset( $_SERVER['HTTP_X_FORWARDED_SSL'] ) ) {
+                $reverseproxy = true;
+            } elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+                $reverseproxy = true;
+            } elseif ( isset( $_SERVER['HTTP_CF_VISITOR'] ) ) {
+                $reverseproxy = true;
+            } elseif ( isset( $_SERVER['HTTP_CLOUDFRONT_FORWARDED_PROTO'] ) ) {
+                $reverseproxy = true;
+            } elseif ( isset( $_SERVER['SERVER_PORT'] ) && '443' == $_SERVER['SERVER_PORT'] ) {
+                $reverseproxy = true;
+            } elseif ( isset( $_ENV['HTTPS'] ) && strtolower( $_ENV['HTTPS'] ) == 'on' ) {
+                $reverseproxy = true;
+            }
+            if ( !$client && $leopts['force_ssl'] != 0 && !is_ssl() && !$reverseproxy ) {
                 $nossl = '<p>' . esc_html__( 'We could not detect valid SSL on your site!. Please double check SSL certificate is properly installed on your cPanel / Server. You can also try opening wp-admin via https:// and then enable force HTTPS.', 'wp-letsencrypt-ssl' ) . '</p>';
                 $nossl .= '<p>' . esc_html__( 'Switching to HTTPS without properly installing the SSL certificate might break your site.', 'wp-letsencrypt-ssl' ) . '</p>';
                 $nossl .= '<a href="?page=wp_encryption&forceenablehttps=' . wp_create_nonce( 'hardforcessl' ) . '&forcetype=' . (int) $leopts['force_ssl'] . '" style="background: #f55656; color: #fff; padding: 10px; text-decoration: none; border-radius: 5px;        display: inline-block; margin:0 0 10px;"><strong>' . esc_html__( 'CLICK TO FORCE ENABLE HTTPS (Do it at your own risk)', 'wp-letsencrypt-ssl' ) . '</strong></a><br />
-        <small>' . sprintf( esc_html__( 'In case you break the site, here is revert back to HTTP:// instructions - %s', 'wp-letsencrypt-ssl' ), 'https://wordpress.org/support/topic/locked-out-unable-to-access-site-after-forcing-https-2/' ) . '</small>';
+                <small>' . sprintf( esc_html__( 'In case you break the site, here is revert back to HTTP:// instructions - %s', 'wp-letsencrypt-ssl' ), 'https://wordpress.org/support/topic/locked-out-unable-to-access-site-after-forcing-https-2/' ) . '</small>';
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe because all dynamic data is escaped
                 wp_die( $nossl );
                 exit;
@@ -302,14 +314,19 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             }
             update_option( 'wple_opts', $leopts );
             if ( $leopts['force_ssl'] != 0 ) {
-                update_option( 'siteurl', str_ireplace( 'http:', 'https:', get_option( 'siteurl' ) ) );
-                update_option( 'home', str_ireplace( 'http:', 'https:', get_option( 'home' ) ) );
+                if ( !isset( $_SERVER['HTTP_CF_VISITOR'] ) ) {
+                    //avoid redirection loop with cloudflare flexible ssl
+                    update_option( 'siteurl', str_ireplace( 'http:', 'https:', get_option( 'siteurl' ) ) );
+                    update_option( 'home', str_ireplace( 'http:', 'https:', get_option( 'home' ) ) );
+                }
                 if ( $leopts['force_ssl'] == 1 ) {
+                    //wordpress redirect
                     if ( $prevforce == 2 ) {
                         $this->wple_clean_htaccess();
                     }
                     ///WPLE_Trait::wple_send_reverter_secret($reverter);
                 } elseif ( $leopts['force_ssl'] == 2 ) {
+                    //htaccess redirect
                     $this->wple_force_ssl_htaccess();
                 }
             } else {
