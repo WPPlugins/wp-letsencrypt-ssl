@@ -543,9 +543,48 @@ class WPLE_Trait {
                 }
             }
         }
+        //plesk detect
+        $cpURLs = array('https://' . $host . ':8443', 'http://' . $host . ':8880');
+        foreach ( $cpURLs as $cpURL ) {
+            $response = wp_remote_get( $cpURL, [
+                'headers'   => [
+                    'Connection' => 'close',
+                ],
+                'sslverify' => false,
+                'timeout'   => 20,
+            ] );
+            if ( !is_wp_error( $response ) ) {
+                $resCode = wp_remote_retrieve_response_code( $response );
+                if ( $resCode === 200 ) {
+                    //detected
+                    update_option( 'wple_have_plesk', 1 );
+                    break;
+                }
+            }
+        }
+        //directadmin detect
+        $cpURLs = array('https://' . $host . ':2222', 'http://' . $host . ':2222');
+        foreach ( $cpURLs as $cpURL ) {
+            $response = wp_remote_get( $cpURL, [
+                'headers'   => [
+                    'Connection' => 'close',
+                ],
+                'sslverify' => false,
+                'timeout'   => 20,
+            ] );
+            if ( !is_wp_error( $response ) ) {
+                $resCode = wp_remote_retrieve_response_code( $response );
+                if ( $resCode === 200 ) {
+                    //detected
+                    update_option( 'wple_have_directadmin', 1 );
+                    break;
+                }
+            }
+        }
+        //siteground detect
         if ( false !== stripos( ABSPATH, 'home/customer' ) ) {
             //SG
-            $cpanel = true;
+            update_option( 'wple_have_siteground', 1 );
         }
         if ( $cpanel ) {
             update_option( 'wple_have_cpanel', 1 );

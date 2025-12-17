@@ -3013,6 +3013,12 @@ li.wple-sec-scanner {
 
 li.wple-sec-scanner a {
   text-decoration: none;
+  background: #2271b1;
+  padding: 5px 10px;
+  display: inline-block;
+  margin: 10px;
+  color: #fff;
+  border-radius: 5px;
 }
 
 /** security page **/

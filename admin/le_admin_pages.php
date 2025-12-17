@@ -182,7 +182,7 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             foreach ( $submenu['wp_encryption'] as $key => $val ) {
                 if ( in_array( 'wp_encryption_upgrade', $val ) ) {
                     $submenu['wp_encryption'][$key][0] = '<span style="color:#adff2f">' . esc_html( $submenu['wp_encryption'][$key][0] ) . '</span>';
-                    $submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=admin&utm_campaign=wpencryption#pricing';
+                    $submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=upgradepro&utm_campaign=wpencryption#pricing';
                     //medium=admin in june
                     ///$submenu['wp_encryption'][$key][2] = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd&billing_cycle_selector=responsive_list');
                 } else {
@@ -907,7 +907,7 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             $output .= '</li>';
         }
         $output .= '<li class="wple-setting-error"><label>' . __( 'You must have a valid SSL certificate installed on your site before enabling this feature', 'wp-letsencrypt-ssl' ) . '!.</label></li>
-    <li class="wple-sec-scanner"><a href="https://securityheaders.com/" target="_blank" rel="nofollow">Security Header Scanner <span class="dashicons dashicons-external"></span></a></li>';
+    <li class="wple-sec-scanner"><a href="https://scan.wpencryption.com/?domain=' . esc_attr( site_url() ) . '" target="_blank">Security Header Scanner <span class="dashicons dashicons-external"></span></a></li>';
         $output .= '</ul>';
         $output .= '</div>';
         return $output;
@@ -1664,12 +1664,23 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
         }
         $html .= ' 
       <div id="wple-upgradepro">';
+        $servertype = esc_html( $_SERVER['SERVER_SOFTWARE'] );
         if ( FALSE !== $cp && $cp ) {
-            $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <b>CPANEL</b>! Why struggle with manual SSL renewal every 90 days? - Enjoy 100% automation with PRO version.</strong>';
-            ///$upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd');
+            $servertype = 'CPANEL';
         } else {
-            $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! Your site is on <b>' . esc_html( $_SERVER['SERVER_SOFTWARE'] ) . '</b> server! Why struggle with manual SSL renewal every 90 days? - Enjoy 100% automation with PRO version.</strong>';
+            if ( get_option( 'wple_have_plesk' ) ) {
+                $servertype = 'PLESK';
+            } else {
+                if ( get_option( 'wple_have_directadmin' ) ) {
+                    $servertype = 'DIRECTADMIN';
+                } else {
+                    if ( get_option( 'wple_have_siteground' ) ) {
+                        $servertype = 'SITEGROUND';
+                    }
+                }
+            }
         }
+        $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <b>' . esc_html( $servertype ) . '</b>! Avoid manual SSL renewals every 90 days - Enjoy automatic renewal with PRO version.</strong>';
         $compareurl = 'https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption';
         //$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
         if ( $nopricing ) {
