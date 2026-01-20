@@ -5,7 +5,7 @@ Requires at least: 5.4
 License: GPL3
 Tested up to: 6.9
 Requires PHP: 7.0
-Stable tag: 7.8.5.7
+Stable tag: 7.8.5.8
 
 Lifetime SSL solution - Free SSL certificate & HTTPS redirect, resolve insecure site, fix SSL errors, SSL score, SSL monitoring, really simple setup.
 
@@ -32,7 +32,7 @@ https://youtu.be/jrkFwFH7r6o
 * Automated daily malware & integrity scan
 * Instant notification for threats & security issues
 
-[BUY PREMIUM VERSION](https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=premiumfeatures&utm_campaign=wpencryption)
+[BUY PREMIUM VERSION](https://wpencryption.com/?utm_source=wordpress&utm_medium=premiumfeatures&utm_campaign=wpencryption)
 
 ### 5M+ SSL certificates generated - Switch to HTTPS easily ###
 
@@ -177,6 +177,12 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.5.8 =
+* PRO - Intermediate CA support for Plesk SSL install
+* Detect when Strict-Transport-Security header is already enabled
+* Settings Saved animation
+* CSS fixes
 
 = 7.8.5.7 =
 * PRO - license not active note in log during renewal

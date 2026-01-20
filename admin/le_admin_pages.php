@@ -188,7 +188,7 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
                 } else {
                     if ( in_array( 'wp_encryption_login_security', $val ) ) {
                         //$submenu['wp_encryption'][$key][0] = '<span style="color:#adff2f">' . esc_html($submenu['wp_encryption'][$key][0]) . '</span>';
-                        ///$submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=loginsecurity&utm_campaign=wpencryption';
+                        ///$submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=loginsecurity&utm_campaign=wpencryption';
                     } else {
                         if ( in_array( 'wp_encryption', $val ) ) {
                             $submenu['wp_encryption'][$key][0] = 'Install SSL';
@@ -733,9 +733,9 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             'httponly_cookies'    => 'HttpOnly secure cookies enabled',
             'ssl_monitoring'      => 'SSL monitoring enabled',
             'tls_version'         => 'TLS version up-to-date',
-            'ssl_auto_renew'      => 'SSL certificate is set to auto renew (<a href="https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
-            'advanced_security'   => 'Advanced security headers enabled (<a href="https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
-            'improve_security'    => 'Improve security with WP Encryption Pro (<a href="https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
+            'ssl_auto_renew'      => 'SSL certificate is set to auto renew (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
+            'advanced_security'   => 'Advanced security headers enabled (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
+            'improve_security'    => 'Improve security with WP Encryption Pro (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
         );
         $score = 0;
         $featurelist = '<ul>';
@@ -894,10 +894,20 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
     <h2>Security Headers</h2>
     <ul>';
         foreach ( $sec_headers as $optlabel => $optarr ) {
-            $output .= '<li><label>' . str_ireplace( 'Premium', '<a href="https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>', esc_html( $optlabel ) ) . ' <span class="dashicons dashicons-editor-help wple-tooltip" data-tippy="' . esc_attr( $optarr['desc'] ) . '"></span></label>';
+            $output .= '<li><label>' . str_ireplace( 'Premium', '<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>', esc_html( $optlabel ) ) . ' <span class="dashicons dashicons-editor-help wple-tooltip" data-tippy="' . esc_attr( $optarr['desc'] ) . '"></span></label>';
             $disabled = ( isset( $optarr['premium'] ) ? $optarr['premium'] : 0 );
+            $isActive = get_option( "wple_" . esc_attr( $optarr['key'] ) );
+            $viaSecondary = false;
+            $alreadyEnabled = '<span></span>';
+            if ( in_array( $optarr['key'], $enabledViaAlternate ) ) {
+                $viaSecondary = 1;
+            }
+            //Not activated from wp-encryption but its already active
+            if ( !$isActive && $viaSecondary ) {
+                $alreadyEnabled = '<span class="dashicons dashicons-info-outline wple-tooltip" style="margin: 7px 0; color: #ff8900;" data-tippy="We have detected that this header is already enforced via other sources like wp-config, htaccess or php.ini"></span>';
+            }
             $output .= '<div class="plan-toggler" style="text-align: left; margin: 40px 0 0px;">
-      <span></span>
+      ' . $alreadyEnabled . '
       <label class="toggle">
       <input class="toggle-checkbox wple-setting" data-opt="' . esc_attr( $optarr['key'] ) . '" type="checkbox" ' . checked( get_option( "wple_" . esc_attr( $optarr['key'] ) ), "1", false ) . disabled( $disabled, '1', false ) . '>
       <div class="toggle-switch disabled' . intval( $disabled ) . '" style="transform: scale(0.6);"></div>
@@ -1297,7 +1307,7 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
         }
         $output .= '</ul>
 
-            <div id="wple-vulnerability-scanner">
+            <div id="wple-vulnerability-scanner" class="wple-malware-scanner">
                 <div class="wple-vuln-count">
                 <div class="wple-malware-results wple-vuln-countinner ' . esc_attr( $vulnerabilityexists ) . '">
                 <a href="' . admin_url( '/admin.php?page=wp_encryption_malware_scan' ) . '" target="_blank" title="View report">
@@ -1681,7 +1691,7 @@ class WPLE_SubAdmin extends WPLE_Admin_Page {
             }
         }
         $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <b>' . esc_html( $servertype ) . '</b>! Avoid manual SSL renewals every 90 days - Enjoy automatic renewal with PRO version.</strong>';
-        $compareurl = 'https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption';
+        $compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption';
         //$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
         if ( $nopricing ) {
             $compareurl = admin_url( '/admin.php?page=wp_encryption&comparison=1' );

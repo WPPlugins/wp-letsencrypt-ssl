@@ -3038,6 +3038,10 @@ form#wple-security-settings li label {
   line-height: 26px;
 }
 
+form#wple-security-settings li label .dashicons {
+  margin: 5px;
+}
+
 form#wple-security-settings li .plan-toggler {
   width: 60px;
   margin: 0 !important;
@@ -3370,6 +3374,21 @@ div#wple-wizard-generatessl {
 div#wple-setup-wizard {
   display: block;
   margin-bottom: 100px;
+}
+
+.wple-ssl-settings span.wple-opt-saved {
+  font-size: 13px !important;
+  color: #1fbe1f;
+  font-weight: 600;
+}
+
+.wple-renew-hire {
+  font-weight: 600;
+  background: #0073aa;
+  padding: 7px 14px;
+  color: #fff !important;
+  text-decoration: none;
+  border-radius: 3px;
 }
 
 @media (max-width: 991px) {

@@ -676,11 +676,16 @@ class WPLE_Trait {
         $validTo = $myssl['certs'][0]['notAfter'];
         $isSectigo = ( false === stripos( $issuer, 'sectigo' ) ? false : true );
         update_option( 'wple_sectigo', $isSectigo );
+        $achieveAGrade = '';
+        if ( $grade != 'A' && $grade != 'A+' ) {
+            $achieveAGrade = '<span style="text-align: center; display: block; background: #eee; padding: 5px;">Achieve <b>A/A+</b> Grade with <a href="https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing" target="_blank">PRO</a> version</span><br />';
+        }
         $html = '<div class="wple-active-ssl">
     <p>Details of <b>ACTIVE</b> SSL certificate installed & running on your site.</p>
     <div class="wple-sslgrade">
       <span class="wple-grade-' . esc_attr( $grade ) . '">' . esc_html( $grade ) . '<small>GRADE</small></span>      
     </div>
+    ' . $achieveAGrade . '
     <b>Issued To</b>: ' . esc_html( $subjectCN ) . '<br><br>';
         $html .= '<b>Issuer</b>: ' . esc_html( $issuer ) . '<br><br>';
         $html .= '<b>Alternative Names Covered</b>: <br>';
