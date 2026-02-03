@@ -5,7 +5,7 @@ Requires at least: 5.4
 License: GPL3
 Tested up to: 6.9
 Requires PHP: 7.0
-Stable tag: 7.8.5.8
+Stable tag: 7.8.5.9
 
 Lifetime SSL solution - Free SSL certificate & HTTPS redirect, resolve insecure site, fix SSL errors, SSL score, SSL monitoring, really simple setup.
 
@@ -177,6 +177,11 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.5.9 = 
+* Freemius sdk updated
+* Delete options upon plugin de-activation
+* Next step after SSL installation success
 
 = 7.8.5.8 =
 * PRO - Intermediate CA support for Plesk SSL install

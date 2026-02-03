@@ -1125,4 +1125,23 @@ class WPLE_Trait {
         }
     }
 
+    /**
+     * Woo check valid SSL
+     * 
+     * @return boolean
+     */
+    public static function wple_has_valid_ssl() {
+        if ( is_ssl() ) {
+            return true;
+        }
+        // Cloudflare / reverse proxy support
+        if ( !empty( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https' ) {
+            return true;
+        }
+        if ( !empty( $_SERVER['HTTP_CF_VISITOR'] ) && strpos( $_SERVER['HTTP_CF_VISITOR'], 'https' ) !== false ) {
+            return true;
+        }
+        return false;
+    }
+
 }

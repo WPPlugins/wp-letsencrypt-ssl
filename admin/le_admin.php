@@ -84,6 +84,10 @@ class WPLE_Admin {
         if ( $this->wple_not_dismissed( 'advancedsecurity' ) ) {
             add_action( 'admin_notices', [$this, 'wple_advancedsecurity_notice'] );
         }
+        //since 7.8.5.9
+        if ( $this->wple_not_dismissed( 'woosecurity' ) ) {
+            add_action( 'admin_notices', [$this, 'wple_woosecurity_notice'] );
+        }
         /** Admin Notices End */
         add_action( 'wple_show_reviewrequest', array($this, 'wple_set_review_flag') );
         add_action( 'wple_show_mxalert', array($this, 'wple_set_mxerror_flag') );
@@ -1233,6 +1237,11 @@ class WPLE_Admin {
           <a href="https://wordpress.org/support/plugin/wp-letsencrypt-ssl/reviews/#new-post" target="_blank" class="letsrate">' . esc_html__( 'LEAVE A RATING', 'wp-letsencrypt-ssl' ) . ' <span class="dashicons dashicons-external"></span></a>
           ' . $renewlink . '
           <small>' . esc_html__( 'Just takes a moment', 'wp-letsencrypt-ssl' ) . '</small>
+
+          <div class="wple-ssl-next">
+            <b>NEXT:</b> Enable important security headers and achieve <b>"A/A+"</b> grade with SSL Scan via <a href="/wp-admin/admin.php?page=wp_encryption_ssl_health">SSL HEALTH</a>.
+          </div>
+
         </div>';
         if ( !$wple_support ) {
             $current_ssl = esc_html__( 'Your generated SSL certificate expires on', 'wp-letsencrypt-ssl' );
@@ -1397,6 +1406,49 @@ class WPLE_Admin {
       </div>      
         <a class="wple-lets-review wplerevbtn" href="' . admin_url( '/admin.php?page=wp_encryption_security' ) . '">' . esc_html__( 'View Details', 'wp-letsencrypt-ssl' ) . '</a>
       
+    </div>';
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe because all dynamic data is escaped
+        echo $html;
+    }
+
+    /**
+     * 
+     * The notice is conditional, dismissible, and informational. Pro features are presented as optional enhancements and do not disable free functionality
+     * 
+     * @since 7.8.5.9
+     */
+    public function wple_woosecurity_notice() {
+        // Admins only
+        if ( !current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        // WooCommerce must be active
+        if ( !class_exists( 'WooCommerce' ) ) {
+            return;
+        }
+        $activated = get_option( 'wple_activate' );
+        if ( $activated !== false ) {
+            $activated = intval( $activated );
+            // show this notice only if more than 10 minutes have passed since activation
+            if ( time() - $activated < 10 * MINUTE_IN_SECONDS ) {
+                return;
+            }
+        }
+        // If SSL is valid on the site
+        if ( WPLE_Trait::wple_has_valid_ssl() ) {
+            $title = 'Woocommerce store detected';
+            $desc = 'SSL is active on your site. For WooCommerce stores, the <b>Pro</b> version offers additional tools to help enforce HTTPS and handle mixed-content issues on checkout, cart, and account pages.';
+        } else {
+            $title = 'Woocommerce checkout is not secured by SSL';
+            $desc = 'Your store does not appear to be fully using HTTPS. This may result in browser security warnings or issues with some payment flows. <b>WP Encryption Pro</b> can help install and enforce SSL on WooCommerce pages.';
+        }
+        $html = '<div class="notice notice-info wple-admin-review woosecurity">
+      <div class="wple-review-box">
+        <span class="wple-notice-dismiss" data-context="woosecurity" title="dismiss">X Dismiss</span>
+        <img src="' . WPLE_URL . 'admin/assets/symbol.png"/>
+        <span><strong>' . esc_html( $title ) . '</strong><p>' . WPLE_Trait::wple_kses( $desc ) . '</p></span>
+      </div>
+        <a class="wple-lets-review wplerevbtn" href="' . admin_url( '/admin.php?page=wp_encryption-pricing' ) . '">' . esc_html__( 'Upgrade to Pro', 'wp-letsencrypt-ssl' ) . '</a>      
     </div>';
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe because all dynamic data is escaped
         echo $html;
