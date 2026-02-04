@@ -80,10 +80,10 @@ class WPLE_Admin {
             //settings saved
             add_action( 'admin_notices', array($this, 'wple_success_notice') );
         }
-        //since 7.8.1
-        if ( $this->wple_not_dismissed( 'advancedsecurity' ) ) {
-            add_action( 'admin_notices', [$this, 'wple_advancedsecurity_notice'] );
-        }
+        //since 7.8.1 discontinued since 7.8.5.10
+        // if ($this->wple_not_dismissed('advancedsecurity')) {
+        //     add_action('admin_notices', [$this, 'wple_advancedsecurity_notice']);
+        // }
         //since 7.8.5.9
         if ( $this->wple_not_dismissed( 'woosecurity' ) ) {
             add_action( 'admin_notices', [$this, 'wple_woosecurity_notice'] );
@@ -140,6 +140,10 @@ class WPLE_Admin {
             WPLE_PLUGIN_VER,
             true
         );
+        wp_localize_script( WPLE_NAME, 'SCAN', [
+            'base'      => site_url(),
+            'adminajax' => admin_url( 'admin-ajax.php' ),
+        ] );
         wp_enqueue_script(
             WPLE_NAME . '-fs',
             'https://checkout.freemius.com/checkout.min.js',
@@ -1422,25 +1426,24 @@ class WPLE_Admin {
         if ( !current_user_can( 'manage_options' ) ) {
             return;
         }
-        // WooCommerce must be active
-        if ( !class_exists( 'WooCommerce' ) ) {
-            return;
-        }
         $activated = get_option( 'wple_activate' );
         if ( $activated !== false ) {
             $activated = intval( $activated );
-            // show this notice only if more than 10 minutes have passed since activation
-            if ( time() - $activated < 10 * MINUTE_IN_SECONDS ) {
+            // show this notice only if more than 5 minutes have passed since activation
+            if ( time() - $activated < 5 * MINUTE_IN_SECONDS ) {
                 return;
             }
         }
-        // If SSL is valid on the site
-        if ( WPLE_Trait::wple_has_valid_ssl() ) {
-            $title = 'Woocommerce store detected';
-            $desc = 'SSL is active on your site. For WooCommerce stores, the <b>Pro</b> version offers additional tools to help enforce HTTPS and handle mixed-content issues on checkout, cart, and account pages.';
+        if ( class_exists( 'WooCommerce' ) ) {
+            $title = 'Woocommerce Store Detected';
+            $desc = 'For WooCommerce stores, mixed‑content issues on checkout, cart, and account pages can trigger browser security warnings or disrupt payment flows. We strongly recommend running a mixed‑content scan and promptly resolving any issues to ensure a secure and seamless shopping experience.';
         } else {
-            $title = 'Woocommerce checkout is not secured by SSL';
-            $desc = 'Your store does not appear to be fully using HTTPS. This may result in browser security warnings or issues with some payment flows. <b>WP Encryption Pro</b> can help install and enforce SSL on WooCommerce pages.';
+            if ( is_plugin_active( 'elementor/elementor.php' ) ) {
+                $title = 'Elementor Detected';
+                $desc = 'For Elementor sites, mixed-content issues are quite common after switching to HTTPS. We strongly recommend running a mixed‑content scan and resolving any detected problems to ensure the secure padlock appears consistently on the frontend.';
+            } else {
+                return;
+            }
         }
         $html = '<div class="notice notice-info wple-admin-review woosecurity">
       <div class="wple-review-box">
@@ -1448,7 +1451,7 @@ class WPLE_Admin {
         <img src="' . WPLE_URL . 'admin/assets/symbol.png"/>
         <span><strong>' . esc_html( $title ) . '</strong><p>' . WPLE_Trait::wple_kses( $desc ) . '</p></span>
       </div>
-        <a class="wple-lets-review wplerevbtn" href="' . admin_url( '/admin.php?page=wp_encryption-pricing' ) . '">' . esc_html__( 'Upgrade to Pro', 'wp-letsencrypt-ssl' ) . '</a>      
+        <a class="wple-lets-review wplerevbtn" href="' . admin_url( '/admin.php?page=wp_encryption_mixed_scanner' ) . '">' . esc_html__( 'Run Scan', 'wp-letsencrypt-ssl' ) . '</a>      
     </div>';
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe because all dynamic data is escaped
         echo $html;

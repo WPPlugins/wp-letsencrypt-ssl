@@ -365,7 +365,7 @@ class WPLE_Trait {
     }
 
     /**
-     * Get root domain
+     * Get root domain without http:// https://
      *
      * @since 5.3.5
      * @return string
@@ -1024,7 +1024,7 @@ class WPLE_Trait {
             $body = 'Hello,<br /><br />';
             $body .= '<p>SSL certificate for your site ' . esc_html( site_url() ) . ' has expired, causing your site to show an INSECURE warning. Act fast and renew your SSL before losing potential traffic. Here\'s how you can instantly renew SSL with a click of button using PRO version:</p><br /><br />';
             $body .= '<ol>';
-            $body .= '<li>Upgrade and activate PRO version via <a href="' . admin_url( '/admin.php?page=wp_encryption-pricing' ) . '">Upgrade Page</a> (Clicking on <b>Advanced > Proceed to insecure site</b> option shown on your browser)</li>';
+            $body .= '<li>Upgrade and activate PRO version via <a href="' . admin_url( '/admin.php?page=wp_encryption-pricing&billing_cycle=lifetime' ) . '">Upgrade Page</a> (Clicking on <b>Advanced > Proceed to insecure site</b> option shown on your browser)</li>';
             $body .= '<li>If HSTS prevents access, try a different browser or device to reach wp-admin.</li>';
             $body .= '<li>Once PRO is active, go to the <b>Install SSL</b> page and run the install SSL form.</li>';
             $body .= '<li>Our plugin handles domain verification and SSL installation automatically.</li>';
