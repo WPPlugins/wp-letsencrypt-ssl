@@ -3401,98 +3401,66 @@ div#wple-setup-wizard {
   font-weight: 600;
 }
 
-p.wple-upload-desc {
-  margin-top: -20px;
-  text-align: center;
-  color: #666;
-  margin-bottom: 60px;
-}
-
-.wple-ssl-input {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-pack: justify;
-      -ms-flex-pack: justify;
-          justify-content: space-between;
-  width: 94%;
-  margin: 0 3% 40px;
-}
-
-.wple-ssl-input label {
+.wple-login-security ul li {
+  border: none !important;
   display: block;
-  margin-bottom: 10px;
+  font-size: 15px;
 }
 
-.wple-uploadssl-btn {
-  text-align: center;
-  margin-bottom: 60px;
+.wple-login-security ul li small {
+  max-width: 90%;
+  display: inline-block;
 }
 
-.wple-uploadssl-btn button {
-  font-size: 18px !important;
-  padding: 7px 20px !important;
-}
-
-.wple-ssl-input textarea {
-  border-color: #ddd !important;
-  max-width: 100%;
-}
-
-.wple-ssl-input formgroup {
-  max-width: 32%;
-}
-
-.wple-custom-ssl {
-  position: relative;
-}
-
-.wple-upload-pro {
+li a[href="admin.php?page=wp_encryption_login_security"]:after {
+  content: "NEW";
   position: absolute;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -ms-flex-line-pack: center;
-      align-content: center;
-  -webkit-box-pack: center;
-      -ms-flex-pack: center;
-          justify-content: center;
-  width: 100%;
-  height: 100%;
-  -webkit-box-orient: vertical;
-  -webkit-box-direction: normal;
-      -ms-flex-direction: column;
-          flex-direction: column;
-  background: rgba(255, 255, 255, 0.65);
-  -webkit-box-align: center;
-      -ms-flex-align: center;
-          align-items: center;
+  top: 6px;
+  font-size: 10px;
+  right: 5px;
+  color: #adff2f;
 }
 
-.wple-upload-pro p, .wple-upload-pro button {
-  font-size: 16px;
-  /* width: 900px; */
-  /* max-width: 100%; */
-  color: #666;
+li a[href="admin.php?page=wp_encryption_login_security"] {
+  position: relative;
+  padding-right: 30px !important;
 }
 
-.wple-upload-pro button {
-  width: 100px;
+span.wple-fix-auto {
+  position: absolute;
+  top: 0;
+  background: #888888;
+  color: #fff;
+  padding: 4px 13px;
+  border-radius: 0 0 5px 5px;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+          transform: translateX(-50%);
 }
 
-.wple-upload-pro button a {
-  color: #fff !important;
-  text-decoration: none;
-  font-weight: 500;
+.wple-error-firewall {
+  position: relative;
+  padding: 35px 15px 20px;
 }
 
-.wple-upload-pro span {
+.wple-sslhealth-daysleft {
   background: #fff;
-  -webkit-box-shadow: 0px 0px 5px #ccc;
-          box-shadow: 0px 0px 5px #ccc;
-  padding: 10px 20px 20px;
-  border-radius: 7px;
-  width: 94%;
+  text-align: center;
+  padding: 0 10px 10px;
+  margin-bottom: 20px;
+}
+
+.wple-sslhealth-daysleft .progress--circle {
+  -webkit-transform: scale(0.7);
+          transform: scale(0.7);
+  margin: 0;
+}
+
+.wple-sslhealth-daysleft small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5em;
+  color: #444;
 }
 
 @media (max-width: 991px) {
