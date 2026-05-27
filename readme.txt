@@ -5,9 +5,9 @@ Requires at least: 5.4
 License: GPL3
 Tested up to: 7.0
 Requires PHP: 7.0
-Stable tag: 7.8.6.1
+Stable tag: 7.8.6.2
 
-Lifetime SSL solution - Free SSL certificate & HTTPS redirect, resolve insecure site, fix SSL errors, SSL score, HTTPS headers, Login Security & Passkey.
+Lifetime SSL solution - Free SSL certificate & HTTPS redirect, resolve insecure site, fix SSL errors, HTTPS headers, Login Security & Passkey.
 
 == Description ==
 
@@ -62,7 +62,7 @@ Introducing 'Login Security - Passkeys' page - Enable passwordless biometric log
 
 Discover the brand-new 'Advanced Security & Scanner' page — your command center for the most powerful protection your WordPress site has ever seen. Run malware and integrity scans to detect modified, additional, or suspicious files in your installation. Stay ahead of threats and keep your security score at its peak.
 
-== ADVANCED HTTP SECURITY HEADERS ==
+== ADVANCED HTTPS SECURITY HEADERS ==
 
 Safeguard your site from cross-site scripting attacks, clickjacking, MIME sniffing attacks.
 
@@ -181,6 +181,11 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.6.2 =
+* Composer improvements
+* css improvements for wp 7.0
+* composer minimum php 5.6
 
 = 7.8.6.0 =
 * Passkey registration and login
