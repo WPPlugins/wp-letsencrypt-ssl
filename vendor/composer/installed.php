@@ -3,7 +3,7 @@
         'name' => 'wpencryption/wp-encryption',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '4eca1f39e64cfebcff521c07313c91dec86a08e8',
+        'reference' => '36a64c13db9d01d62443eee98f5de2fb9bbcaca3',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'wpencryption/wp-encryption' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '4eca1f39e64cfebcff521c07313c91dec86a08e8',
+            'reference' => '36a64c13db9d01d62443eee98f5de2fb9bbcaca3',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
