@@ -1,24 +1,23 @@
-=== WP Encryption - Lifetime Free SSL Cert & HTTPS, Force SSL / HTTPS Redirect, SSL Security ===
+=== WP Encryption - HTTPS redirect, Lifetime Free SSL Certificate, SSL Scan & Security ===
 Contributors: gowebsmarty, gwsharsha
-Tags: free ssl,ssl,https,https redirect,force https
+Tags: https,https redirect,free ssl,ssl,force https
 Requires at least: 5.4
 License: GPL3
-Tested up to: 7.1
+Tested up to: 7.0
 Requires PHP: 7.0
-Stable tag: 7.8.7.1
+Stable tag: 7.8.7.2
 
-Lifetime SSL solution - Free SSL certificate & HTTPS redirect, resolve insecure site, fix SSL errors, HTTPS headers, Login Security & Passkey.
+One click HTTP to HTTPS - Free Let's Encrypt SSL certificate & HTTPS redirect, fix insecure site / SSL errors, Security headers, Login Security & Passkey.
 
 == Description ==
 
 HTTPS Secure your WordPress site with SSL certificate provided by [Let's Encrypt®](https://letsencrypt.com) and force HTTPS / SSL sitewide, check your SSL score, fix insecure content & mixed content issues easily. Enable HTTPS secure padlock on your site within minutes.
 
+### 5M+ SSL certificates generated - Switch to HTTPS easily ###
+
 [WP Encryption](https://wpencryption.com/?utm_source=wordpress&utm_medium=description&utm_campaign=wpencryption) plugin registers your site, verifies your domain, generates SSL certificate for your site in simple mouse clicks without the need of any technical knowledge. A typical SSL installation without WP Encryption would require you to generate CSR, prove domain ownership, provide your bussiness data and deal with many more technical tasks!.
 
 == PRO FEATURES WORTH UPGRADING ==
-
-https://youtu.be/jrkFwFH7r6o
-
 * Automatic domain verification
 * Automatic SSL certificate installation
 * Automatic SSL renewal (Auto renews SSL certificate 30 days prior to expiry date)
@@ -33,10 +32,6 @@ https://youtu.be/jrkFwFH7r6o
 * Instant notification for threats & security issues
 
 [BUY PREMIUM VERSION](https://wpencryption.com/?utm_source=wordpress&utm_medium=premiumfeatures&utm_campaign=wpencryption)
-
-### 5M+ SSL certificates generated - Switch to HTTPS easily ###
-
-https://youtu.be/aKvvVlAlZ14
 
 == FREE SSL PLUGIN FEATURES ==
 * Unlock every premium feature other plugins charge for — absolutely Free.
@@ -181,6 +176,15 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.7.2 =
+* Severity expansions & url correction for Site Health
+* Daily Vulnerability scan - free
+* Daily Malware scan - free
+* re-thought security scoring
+* Improved malware scanning
+* SSL & Security summary dashboard widget can be enabled via SSL health
+* Much improved plugin activation, ssl install performance
 
 = 7.8.7.0 =
 * php 8.4 support
