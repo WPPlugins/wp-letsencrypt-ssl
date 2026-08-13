@@ -7,7 +7,7 @@
  * Plugin Name:       WP Encryption - One Click SSL & Force HTTPS
  * Plugin URI:        https://wpencryption.com
  * Description:       Secure your WordPress site with free SSL certificate and force HTTPS. Enable HTTPS padlock. Just activating this plugin won't help! - Please run the SSL install form of WP Encryption found on left panel. Enjoy the NEW Advanced security features including malware scan, vulnerability scan, file integrity monitoring, security hardening & more.
- * Version:           7.8.7.2
+ * Version:           7.8.7.3
  * Author:            WP Encryption SSL HTTPS
  * Author URI:        https://wpencryption.com
  * License:           GNU General Public License v3.0
@@ -59,10 +59,14 @@ if ( function_exists( 'wple_fs' ) ) {
                     'has_addons'       => true,
                     'has_paid_plans'   => true,
                     'is_org_compliant' => true,
+                    'trial'            => array(
+                        'days'               => 7,
+                        'is_require_payment' => true,
+                    ),
                     'menu'             => array(
                         'slug'    => 'wp_encryption',
                         'support' => false,
-                        'contact' => false,
+                        'contact' => true,
                     ),
                     'is_live'          => true,
                 ) );
@@ -80,7 +84,7 @@ if ( function_exists( 'wple_fs' ) ) {
  * Definitions
  */
 if ( !defined( 'WPLE_PLUGIN_VER' ) ) {
-    define( 'WPLE_PLUGIN_VER', '7.8.7.2' );
+    define( 'WPLE_PLUGIN_VER', '7.8.7.3' );
 }
 if ( !defined( 'WPLE_BASE' ) ) {
     define( 'WPLE_BASE', plugin_basename( __FILE__ ) );

@@ -617,19 +617,22 @@ class WPLE_Core {
         $to = sanitize_email( $opts['email'] );
         $subject = sprintf( esc_html__( 'Congratulations! Your SSL certificates for %s generated using WP Encryption Plugin', 'wp-letsencrypt-ssl' ), WPLE_Trait::get_root_domain() );
         $headers = array('Content-Type: text/html; charset=UTF-8');
-        $body = '<h3>' . esc_html__( 'You are just ONE step away from enabling HTTPS for your WordPress site', 'wp-letsencrypt-ssl' ) . '</h3>';
-        $body .= '<p>' . esc_html__( 'Download the generated SSL certificates from below given links and install it on your cPanel following the video tutorial', 'wp-letsencrypt-ssl' ) . ' (https://youtu.be/KQ2HYtplPEk). ' . esc_html__( 'These certificates expires on', 'wp-letsencrypt-ssl' ) . ' <b>' . esc_html( $opts['expiry'] ) . '</b> so you will have to generate new certificate & install it manually before it expires.</p>
-        <br/>
-        <a href="' . admin_url( '/admin.php?page=wp_encryption&le=1', 'http' ) . '" style="background: #0073aa; text-decoration: none; color: #fff; padding: 12px 20px; display: inline-block; margin: 10px 10px 10px 0; font-weight: bold;">' . esc_html__( 'Download Cert File', 'wp-letsencrypt-ssl' ) . '</a>
-      <a href="' . admin_url( '/admin.php?page=wp_encryption&le=2', 'http' ) . '" style="background: #0073aa; text-decoration: none; color: #fff; padding: 12px 20px; display: inline-block; margin: 10px; font-weight: bold;">' . esc_html__( 'Download Key File', 'wp-letsencrypt-ssl' ) . '</a>
-      <a href="' . admin_url( '/admin.php?page=wp_encryption&le=3', 'http' ) . '" style="background: #0073aa; text-decoration: none; color: #fff; padding: 12px 20px; display: inline-block; margin: 10px; font-weight: bold;">' . esc_html__( 'Download CA File', 'wp-letsencrypt-ssl' ) . '</a>
-      <br/>';
-        ///if (FALSE == get_option('wple_no_pricing')) {
-        $body .= '<br /><br />';
-        $body .= '<b>' . esc_html__( 'WP Encryption PRO can automate this entire process in one click including SSL installation on cPanel hosting and auto renewal of certificates every 90 days', 'wp-letsencrypt-ssl' ) . '!. <br><a href="' . admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd' ) . '" style="background: #0073aa; text-decoration: none; color: #fff; padding: 12px 20px; display: inline-block; margin: 10px 0; font-weight: bold;">' . esc_html__( 'UPGRADE TO PREMIUM', 'wp-letsencrypt-ssl' ) . '</a></b><br /><br />';
-        $body .= "<h3>" . esc_html__( "Don't have cPanel hosting?", 'wp-letsencrypt-ssl' ) . "</h3>";
-        $body .= '<p>No cPanel? No problem! Secure your site effortlessly with our <a href="' . admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=annual&pricing_id=7965&currency=usd' ) . '"><strong>Annual Pro plan</strong><a> designed to work across ANY hosting platform.' . WPLE_Trait::wple_kses( __( 'With free version, You can download and send these SSL certificates to your hosting support asking them to install these SSL certificates.', 'wp-letsencrypt-ssl' ) ) . '</p><br /><br />';
-        ///}
+        $body = '<div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">';
+        $body .= '<h3 style="margin-bottom: 0.5rem; color: #0073aa;">' . esc_html__( 'Your SSL certificates are ready', 'wp-letsencrypt-ssl' ) . '</h3>';
+        $body .= '<p style="margin: 0 0 1rem;">' . esc_html__( 'Your SSL certificates have been generated successfully. Download the files below and install them in cPanel or share them with your hosting provider.', 'wp-letsencrypt-ssl' ) . '</p>';
+        $body .= '<p style="margin: 0 0 1.5rem;">' . esc_html__( 'Certificate expiry date:', 'wp-letsencrypt-ssl' ) . ' <strong>' . esc_html( $opts['expiry'] ) . '</strong></p>';
+        $body .= '<div style="margin-bottom: 1.5rem;">';
+        $body .= '<a href="' . admin_url( '/admin.php?page=wp_encryption&le=1', 'http' ) . '" style="background: #0073aa; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 4px; display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem;">' . esc_html__( 'Download Cert File', 'wp-letsencrypt-ssl' ) . '</a>';
+        $body .= '<a href="' . admin_url( '/admin.php?page=wp_encryption&le=2', 'http' ) . '" style="background: #0073aa; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 4px; display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem;">' . esc_html__( 'Download Key File', 'wp-letsencrypt-ssl' ) . '</a>';
+        $body .= '<a href="' . admin_url( '/admin.php?page=wp_encryption&le=3', 'http' ) . '" style="background: #0073aa; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 4px; display: inline-block; margin-bottom: 0.5rem;">' . esc_html__( 'Download CA File', 'wp-letsencrypt-ssl' ) . '</a>';
+        $body .= '</div>';
+        $body .= '<p style="margin: 0 0 1rem;">' . esc_html__( 'Need help with installation?', 'wp-letsencrypt-ssl' ) . ' <a href="https://youtu.be/KQ2HYtplPEk" style="color: #0073aa; text-decoration: none;">' . esc_html__( 'Watch the tutorial', 'wp-letsencrypt-ssl' ) . '</a></p>';
+        $body .= '<br /><hr style="border: none; border-top: 1px solid #e5e5e5; margin: 1.5rem 0;"><br />';
+        $body .= '<p style="margin: 0 0 1rem;">' . esc_html__( 'Want a simpler setup? WP Encryption PRO can automate this process in one click and renew your certificates every 90 days.', 'wp-letsencrypt-ssl' ) . '</p>';
+        $body .= '<a href="' . admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd' ) . '" style="background: #0073aa; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 4px; display: inline-block; margin-bottom: 1.5rem;">' . esc_html__( 'Upgrade to Premium', 'wp-letsencrypt-ssl' ) . '</a>';
+        $body .= '<h3 style="margin-top: 0; margin-bottom: 0.5rem; color: #0073aa;">' . esc_html__( "Don't have cPanel hosting?", 'wp-letsencrypt-ssl' ) . '</h3>';
+        $body .= '<p style="margin: 0 0 1rem;">' . esc_html__( 'No cPanel? No problem. Secure your site effortlessly with our', 'wp-letsencrypt-ssl' ) . ' <a href="https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=email#pricing" style="color: #0073aa; text-decoration: none;"><strong>' . esc_html__( 'Annual Pro plan', 'wp-letsencrypt-ssl' ) . '</strong></a> ' . esc_html__( 'designed to work across any hosting platform.', 'wp-letsencrypt-ssl' ) . '</p>';
+        $body .= '</div>';
         if ( get_option( 'wple_email_certs' ) == true ) {
             $certificate = WPLE_Trait::wple_cert_directory() . 'certificate.crt';
             if ( class_exists( 'ZipArchive' ) ) {

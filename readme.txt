@@ -1,13 +1,13 @@
-=== WP Encryption - HTTPS redirect, Lifetime Free SSL Certificate, SSL Scan & Security ===
+=== WP Encryption - Lifetime Free SSL Cert & HTTPS, Force SSL / HTTPS Redirect, SSL Security ===
 Contributors: gowebsmarty, gwsharsha
 Tags: https,https redirect,free ssl,ssl,force https
 Requires at least: 5.4
 License: GPL3
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 7.8.7.2
+Stable tag: 7.8.7.3
 
-One click HTTP to HTTPS - Free Let's Encrypt SSL certificate & HTTPS redirect, fix insecure site / SSL errors, Security headers, Login Security & Passkey.
+One click HTTP to HTTPS - Free SSL certificate & HTTPS redirect, fix insecure site / SSL errors, Security headers, Login Security & Passkey.
 
 == Description ==
 

@@ -65,6 +65,8 @@ class WPLE_Ajax
             $httpch = $opts['challenge_files'];
 
             if (empty($httpch)) {
+                WPLE_Trait::wple_logger('No HTTP challenges found', 'success', 'a');
+                WPLE_Trait::wple_send_log_data();
                 echo 'empty';
                 exit();
             }
@@ -86,11 +88,15 @@ class WPLE_Ajax
 
                     $fpath = trailingslashit(ABSPATH) . '.well-known/acme-challenge/';
 
-                    if (stripos(site_url(), '/', 10) !== false) { //its from sub-dir site            
+                    $parsed = wp_parse_url(site_url());
+                    $path   = isset($parsed['path']) ? trim($parsed['path'], '/') : '';
+                    $is_subdir_site = !empty($path);
+
+                    if ($is_subdir_site) {
                         $fpath = trailingslashit(dirname(ABSPATH, 1)) . '.well-known/acme-challenge/';
                     }
 
-                    if ($counter >= 5) {
+                    if ($counter >= 7) {
                         if (!file_exists($fpath)) {
                             mkdir($fpath, 0775, true);
                         }
@@ -99,10 +105,10 @@ class WPLE_Ajax
                     }
 
                     $acmefilepath = $fpath . $chfile;
-                    if (file_exists($acmefilepath . '.txt')) {
-                        unlink($acmefilepath . '.txt');
-                        file_put_contents($acmefilepath, trim($chval));
-                    }
+                    // if (file_exists($acmefilepath . '.txt')) {
+                    //     unlink($acmefilepath . '.txt');
+                    //     file_put_contents($acmefilepath, trim($chval));
+                    // }
 
                     //cleanup htaccess files
                     $ABS = trailingslashit(ABSPATH);
@@ -154,6 +160,10 @@ class WPLE_Ajax
 
                         echo 'fail';
                         exit();
+                    }
+
+                    if ($check) {
+                        WPLE_Trait::wple_logger($chfile . "  -- Verified successfully", 'success', 'a', false);
                     }
                 }
             }

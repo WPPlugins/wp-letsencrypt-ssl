@@ -77,7 +77,7 @@ class WPLE_Admin {
         }
         if ( FALSE != get_option( 'wple_notice_trial' ) && FALSE === get_option( 'wple_notice_disabled_trial' ) ) {
             //since 7.7.0
-            add_action( 'admin_notices', [$this, 'wple_trial_promo_notice'] );
+            ///add_action('admin_notices', [$this, 'wple_trial_promo_notice']);
         }
         if ( isset( $_GET['successnotice'] ) ) {
             //settings saved
@@ -205,19 +205,9 @@ class WPLE_Admin {
             delete_option( 'wple_plan_choose' );
             update_option( 'wple_version', WPLE_PLUGIN_VER );
         } else {
-            if ( version_compare( get_option( 'wple_version' ), '7.8.6.6', '<=' ) ) {
+            if ( version_compare( get_option( 'wple_version' ), '7.8.7.0', '<=' ) ) {
                 delete_option( 'wple_plan_choose' );
                 update_option( 'wple_version', WPLE_PLUGIN_VER );
-            }
-        }
-        ///if (array_key_exists('SERVER_ADDR', $_SERVER)) update_option('wple_sourceip', $_SERVER['SERVER_ADDR']); //Used later for LE requests
-        //show trial prom after a day
-        if ( $activated = get_option( 'wple_activate' ) ) {
-            $after3days = strtotime( '+1 day', $activated );
-            if ( time() >= $after3days ) {
-                if ( FALSE === get_option( 'wple_notice_disabled_trial' ) && !wp_next_scheduled( 'wple_remindlater_trial' ) ) {
-                    update_option( 'wple_notice_trial', true );
-                }
             }
         }
         $this->wple_subdir_ipaddress();
@@ -616,8 +606,8 @@ class WPLE_Admin {
             }
         }
         $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <b>' . esc_html( $servertype ) . '</b>! Avoid manual SSL renewals every 90 days - Enjoy automatic renewal with PRO version.</strong>';
-        $compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption#pricing';
-        ///$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
+        ///$compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption#pricing';
+        $compareurl = admin_url( '/admin.php?page=wp_encryption&comparison=1' );
         if ( $nopricing ) {
             $compareurl = admin_url( '/admin.php?page=wp_encryption&comparison=1' );
             //$upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=11394&plan_name=pro&billing_cycle=annual&pricing_id=11717&currency=usd');
@@ -774,6 +764,8 @@ class WPLE_Admin {
           <li>6. ' . sprintf( __( 'Please wait few minutes and click on %sEnable HTTPS Now%s button', 'wp-letsencrypt-ssl' ), '<strong>', '</strong>' ) . '</li>
         </ul>
 
+        <div class="wple-install-automatically"><a href="https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=install#pricing" target="_blank">INSTALL SSL AUTOMATICALLY (PRO)</a></div>
+        
         </div>
         </div>  
 
@@ -1064,10 +1056,10 @@ class WPLE_Admin {
         ?>
 
         <h2 class="pricing-intro-head"><?php 
-        esc_html_e( 'SAVE MORE THAN $90+ EVERY YEAR IN SSL CERTIFICATE FEE', 'wp-letsencrypt-ssl' );
+        esc_html_e( 'SAVE MORE THAN $100+ EVERY YEAR IN SSL CERTIFICATE FEE', 'wp-letsencrypt-ssl' );
         ?></h2>
 
-        <h4 class="pricing-intro-subhead">Purchase once and use for lifetime - Trusted Globally by <b>250,000+</b> WordPress Users (Looking for <a href="<?php 
+        <h4 class="pricing-intro-subhead">Purchase once and use for lifetime - Trusted Globally by <b>300,000+</b> WordPress Users (Looking for <a href="<?php 
         echo esc_url_raw( wp_nonce_url( admin_url( '/admin.php?page=wp_encryption&gopro=3' ), 'choose_plan' ) );
         ?>">Annual</a> | <a href="<?php 
         echo esc_url_raw( wp_nonce_url( admin_url( '/admin.php?page=wp_encryption&gopro=2' ), 'choose_plan' ) );
@@ -1413,7 +1405,7 @@ class WPLE_Admin {
         $html = '<div class="notice notice-info wple-admin-review wple-notice-trial">
         <div class="wple-review-box">
             <img src="' . WPLE_URL . 'admin/assets/symbol.png"/>
-            <span><strong>Discover PRO with our 14 Days Free Trial!</strong>
+            <span><strong>Discover PRO with our 7 Days Free Trial!</strong>
             <p>We truly appreciate your unwavering support as a loyal user of WP Encryption! To express our gratitude, we\'re excited to offer you an <b>Exclusive 14-days free trial</b> of WP Encryption Pro in which you can discover all the premium features including:</p>
             <ul>
                 <li>Automatic Domain Verification</li>

@@ -936,7 +936,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
     <a href="https://monitor.wpencryption.com" target="_blank">Launch Monitor <span class="dashicons dashicons-external"></span></a>
     </li>';
             $output .= '<li class="wple-ssl-monitor wple-pro-trial">
-        <h3>Discover PRO with our 14 Days Free Trial!</h3>
+        <h3>Discover PRO with our 7 Days Free Trial!</h3>
         <p>Leverage the power of WP Encryption Pro & achieve maximum SSL / Security score with our 14-day free trial! Discover all premium features, including:</p>
         <ul>
                     <li>Automatic Domain Verification</li>
@@ -1740,8 +1740,8 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
                 }
             }
             $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <b>' . esc_html( $servertype ) . '</b>! Avoid manual SSL renewals every 90 days - Enjoy automatic renewal with PRO version.</strong>';
-            $compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption#pricing';
-            ///$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
+            ///$compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption#pricing';
+            $compareurl = admin_url( '/admin.php?page=wp_encryption&comparison=1' );
             if ( $nopricing ) {
                 ///$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
                 //$upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=11394&plan_name=pro&billing_cycle=annual&pricing_id=11717&currency=usd');
@@ -1817,7 +1817,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
             // if ($nopricing) {
             //   $html .= '<a href="' . $upgradeurl . '">' . esc_html__('UPGRADE TO CDN', 'wp-letsencrypt-ssl') . '</a>';
             // } else {
-            $html .= '<a href="' . $upgradeurl . '">' . esc_html__( 'UPGRADE TO PRO', 'wp-letsencrypt-ssl' ) . '</a>';
+            $html .= '<a href="' . $upgradeurl . '" target="_blank">' . esc_html__( 'UPGRADE TO PRO', 'wp-letsencrypt-ssl' ) . '</a>';
             //}
             //$html .= '<a href="https://checkout.freemius.com/mode/dialog/plugin/5090/plan/10643/" target="_blank" id="upgradetocdn">' . esc_html__('UPGRADE TO CDN', 'wp-letsencrypt-ssl') . ' <span class="dashicons dashicons-editor-help wple-tooltip" data-tippy="Sky rocket your WordPress site performance with Fastest Content Delivery Network + Premium Sectigo SSL"></span></a>';
             // }
