@@ -1,13 +1,13 @@
-=== WP Encryption - Lifetime Free SSL Cert & HTTPS, Force SSL / HTTPS Redirect, SSL Security ===
+=== WP Encryption - One Click SSL / HTTPS & Free SSL Certificate, HTTPS Redirect, Security ===
 Contributors: gowebsmarty, gwsharsha
 Tags: https,https redirect,free ssl,ssl,force https
 Requires at least: 5.4
 License: GPL3
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 7.8.7.3
+Stable tag: 7.8.7.4
 
-One click HTTP to HTTPS - Free SSL certificate & HTTPS redirect, fix insecure site / SSL errors, Security headers, Login Security & Passkey.
+Lifetime SSL solution - Free SSL certificate & HTTPS redirect, fix insecure site / SSL errors, Security headers, Login Security & Passkey.
 
 == Description ==
 
@@ -18,6 +18,9 @@ HTTPS Secure your WordPress site with SSL certificate provided by [Let's Encrypt
 [WP Encryption](https://wpencryption.com/?utm_source=wordpress&utm_medium=description&utm_campaign=wpencryption) plugin registers your site, verifies your domain, generates SSL certificate for your site in simple mouse clicks without the need of any technical knowledge. A typical SSL installation without WP Encryption would require you to generate CSR, prove domain ownership, provide your bussiness data and deal with many more technical tasks!.
 
 == PRO FEATURES WORTH UPGRADING ==
+
+https://youtu.be/jrkFwFH7r6o
+
 * Automatic domain verification
 * Automatic SSL certificate installation
 * Automatic SSL renewal (Auto renews SSL certificate 30 days prior to expiry date)
@@ -34,6 +37,9 @@ HTTPS Secure your WordPress site with SSL certificate provided by [Let's Encrypt
 [BUY PREMIUM VERSION](https://wpencryption.com/?utm_source=wordpress&utm_medium=premiumfeatures&utm_campaign=wpencryption)
 
 == FREE SSL PLUGIN FEATURES ==
+
+https://youtu.be/aKvvVlAlZ14
+
 * Unlock every premium feature other plugins charge for — absolutely Free.
 * Verify domain ownership and generate free SSL certificate
 * Secure webmail and email with HTTPS
@@ -176,6 +182,11 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.7.4 =
+* Removed a section on SSL health
+* Fixed issue when trying to disable last option in security settings
+* Cron HTTP verification path fix for sub-directory sites
 
 = 7.8.7.2 =
 * Severity expansions & url correction for Site Health

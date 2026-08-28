@@ -102,6 +102,7 @@ class WPLE_Admin {
         add_action( 'wple_ssl_reminder_notice', [$this, 'wple_start_show_reminder'] );
         //hide default pricing page for non-premium
         add_action( 'admin_head', [$this, 'wple_hide_default_pricing'] );
+        add_filter( 'fs_uninstall_reasons_wp-letsencrypt-ssl', [$this, 'wple_oneyearprom'], 1 );
         add_action( 'wple_init_ssllabs', [$this, 'wple_initialize_ssllabs'] );
         add_action( 'wple_init_panels_check', [$this, 'wple_deeper_check_panels'] );
         //7.8.7.2
@@ -764,7 +765,7 @@ class WPLE_Admin {
           <li>6. ' . sprintf( __( 'Please wait few minutes and click on %sEnable HTTPS Now%s button', 'wp-letsencrypt-ssl' ), '<strong>', '</strong>' ) . '</li>
         </ul>
 
-        <div class="wple-install-automatically"><a href="https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=install#pricing" target="_blank">INSTALL SSL AUTOMATICALLY (PRO)</a></div>
+        <div class="wple-install-automatically"><a href="https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=install" target="_blank">INSTALL SSL AUTOMATICALLY (PRO)</a></div>
         
         </div>
         </div>  
@@ -1320,7 +1321,7 @@ class WPLE_Admin {
     public function wple_oneyearprom( $reasons ) {
         $reasons['long-term'][] = $reasons['short-term'][] = array(
             'id'                => 20,
-            'text'              => '<a href="' . admin_url( '/admin.php?page=wp_encryption_setup_wizard' ) . '"><img src="' . WPLE_URL . 'admin/assets/1-year-ssl.png"/></a>',
+            'text'              => '<a href="' . admin_url( '/admin.php?page=wp_encryption_security' ) . '"><img src="' . WPLE_URL . 'admin/assets/wp-encryption-uninstall.png"/></a>',
             'input_type'        => '',
             'input_placeholder' => 'oneyearssl',
         );

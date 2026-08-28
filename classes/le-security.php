@@ -384,6 +384,7 @@ if ( !class_exists( 'WPLE_Security' ) ) {
             }
             $output .= $featurelist;
             ///$output .= WPLE_Trait::wple_other_plugins(true);
+            $output .= '<div class="wplenote note-info"><strong>Recommended:</strong> Enable passwordless secure login using passkeys, protected by biometrics like fingerprint, face ID (<a href="/wp-admin/admin.php?page=wp_encryption_login_security">Enable Passkeys</a>)</div>';
             $output .= '</div>';
             return $output;
         }

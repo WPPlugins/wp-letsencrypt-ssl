@@ -78,7 +78,7 @@ class WPLE_Subdir_Challenge_Helper {
         // if (!$havecPanel) {
         //     $upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=annual&pricing_id=7965&currency=usd');
         // }
-        $upgradeurl = 'https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=verify#pricing';
+        $upgradeurl = 'https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=verify';
         // $output .= '<div class="wple-error-firewall">
         //     <div>
         //     <img src="' . WPLE_URL . 'admin/assets/firewall-shield-pro.png"/>

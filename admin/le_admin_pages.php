@@ -97,8 +97,8 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
             );
             add_submenu_page(
                 'wp_encryption',
-                'Force HTTPS',
-                __( 'Force HTTPS', 'wp-letsencrypt-ssl' ),
+                'Force HTTPS Redirect',
+                __( 'Force HTTPS Redirect', 'wp-letsencrypt-ssl' ),
                 'manage_options',
                 'wp_encryption_force_https',
                 [$this, 'wple_force_https_page']
@@ -183,7 +183,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
                 foreach ( $submenu['wp_encryption'] as $key => $val ) {
                     if ( in_array( 'wp_encryption_upgrade', $val ) ) {
                         $submenu['wp_encryption'][$key][0] = '<span style="color:#adff2f">' . esc_html( $submenu['wp_encryption'][$key][0] ) . '</span>';
-                        $submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=upgradepro&utm_campaign=wpencryption#pricing';
+                        $submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=upgradepro&utm_campaign=wpencryption';
                         //medium=admin in june
                         ///$submenu['wp_encryption'][$key][2] = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd&billing_cycle_selector=responsive_list');
                     } else {
@@ -245,14 +245,14 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
         <span class="checkbox-custom rectangular"></span>
       </label>
 
-      <label class="' . $htaccessdisabled . '">' . esc_html__( 'Force SSL via HTACCESS (Server level 301 redirect - Faster)', 'wp-letsencrypt-ssl' ) . ' - ' . esc_html__( 'Most suitable for new sites & sites using proxies/firewalls like Cloudflare', 'wp-letsencrypt-ssl' ) . $htaccessdisabledmsg . '</label><br /><br />
+      <label class="' . $htaccessdisabled . '">' . esc_html__( 'Force HTTPS Redirect via HTACCESS (Server level 301 redirect - Faster)', 'wp-letsencrypt-ssl' ) . ' - ' . esc_html__( 'Most suitable for new sites & sites using proxies/firewalls like Cloudflare', 'wp-letsencrypt-ssl' ) . $htaccessdisabledmsg . '</label><br /><br />
 
       <label class="checkbox-label" style="float:left">
       <input type="radio" name="wple_forcessl" value="1" ' . $checked . '>
         <span class="checkbox-custom rectangular"></span>
       </label>
 
-      <label>' . esc_html__( 'Force SSL via WordPress (Alternate solution if htaccess redirect cause any issues)', 'wp-letsencrypt-ssl' ) . ' - ' . esc_html__( 'Most suitable for old sites with lots of assets, links.', 'wp-letsencrypt-ssl' ) . '</label><br /><br />
+      <label>' . esc_html__( 'Force HTTPS Redirect via WordPress (Alternate solution if htaccess redirect cause any issues)', 'wp-letsencrypt-ssl' ) . ' - ' . esc_html__( 'Most suitable for old sites with lots of assets, links.', 'wp-letsencrypt-ssl' ) . '</label><br /><br />
 
       ' . wp_nonce_field(
                 'wpleforcessl',
@@ -876,7 +876,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
             );
             $output .= '<div class="wple-ssl-settings" data-update="' . wp_create_nonce( 'wplesettingsupdate' ) . '">
     <h2>Settings</h2>';
-            $output .= '<ul>';
+            $output .= '<ul class="sslhealth-settings">';
             $enabledViaAlternate = get_transient( 'wple_alternate_headers' );
             //from wple_feature_check
             $enabledViaAlternate = ( is_array( $enabledViaAlternate ) ? $enabledViaAlternate : array() );
@@ -935,21 +935,21 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
     <p>Browsers now enforce a max 199-day SSL certificate limit. Keeping track manually across multiple sites isn\'t an option anymore. One missed renewal takes your site offline. WP Encryption Monitor gives you a single place to monitor SSL and domain expiry dates with instant notifications — Absolutely free.</p>
     <a href="https://monitor.wpencryption.com" target="_blank">Launch Monitor <span class="dashicons dashicons-external"></span></a>
     </li>';
-            $output .= '<li class="wple-ssl-monitor wple-pro-trial">
-        <h3>Discover PRO with our 7 Days Free Trial!</h3>
-        <p>Leverage the power of WP Encryption Pro & achieve maximum SSL / Security score with our 14-day free trial! Discover all premium features, including:</p>
-        <ul>
-                    <li>Automatic Domain Verification</li>
-                    <li>Automatic SSL Installation</li>
-                    <li>Automatic SSL Renewal</li>
-                    <li>Wildcard SSL Support</li>
-                    <li>SSL for Multisite Network</li>
-                    <li>Advanced SSL Health features</li>
-                    <li>Advanced Security features</li>
-                    <li>Much More!</li>
-                </ul>
-        <a href="https://checkout.freemius.com/plugin/5090/plan/38759/?trial=paid" target="_blank">Claim Free Trial <span class="dashicons dashicons-external"></span></a>
-        </li>';
+            //         $output .= '<li class="wple-ssl-monitor wple-pro-trial">
+            // <h3>Discover PRO with our 7 Days Free Trial!</h3>
+            // <p>Leverage the power of WP Encryption Pro & achieve maximum SSL / Security score with our 14-day free trial! Discover all premium features, including:</p>
+            // <ul>
+            //             <li>Automatic Domain Verification</li>
+            //             <li>Automatic SSL Installation</li>
+            //             <li>Automatic SSL Renewal</li>
+            //             <li>Wildcard SSL Support</li>
+            //             <li>SSL for Multisite Network</li>
+            //             <li>Advanced SSL Health features</li>
+            //             <li>Advanced Security features</li>
+            //             <li>Much More!</li>
+            //         </ul>
+            // <a href="https://checkout.freemius.com/plugin/5090/plan/38759/?trial=paid" target="_blank">Claim Free Trial <span class="dashicons dashicons-external"></span></a>
+            // </li>';
             $output .= '</ul>';
             $output .= '</div>';
             return $output;
@@ -1616,30 +1616,33 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
             }
             $save = [];
             $security_class = new WPLE_Security();
-            $sanitized_opts = array_map( function ( $opt ) {
-                return array(
-                    'name'  => ( isset( $opt['name'] ) ? sanitize_text_field( $opt['name'] ) : '' ),
-                    'value' => ( isset( $opt['value'] ) ? sanitize_text_field( $opt['value'] ) : '' ),
-                );
-            }, $_POST['opt'] );
-            foreach ( $sanitized_opts as $setting ) {
-                $key = sanitize_text_field( $setting['name'] );
-                $save[] = $key;
-                //one time actions
-                if ( $key == 'disallow_file_edit' ) {
-                    $security_class->wple_disallow_file_edit();
-                } else {
-                    if ( $key == 'anyone_can_register' ) {
-                        $security_class->wple_anyone_can_register( false );
+            if ( isset( $_POST['opt'] ) ) {
+                //not set when last option is unchecked
+                $sanitized_opts = array_map( function ( $opt ) {
+                    return array(
+                        'name'  => ( isset( $opt['name'] ) ? sanitize_text_field( $opt['name'] ) : '' ),
+                        'value' => ( isset( $opt['value'] ) ? sanitize_text_field( $opt['value'] ) : '' ),
+                    );
+                }, $_POST['opt'] );
+                foreach ( $sanitized_opts as $setting ) {
+                    $key = sanitize_text_field( $setting['name'] );
+                    $save[] = $key;
+                    //one time actions
+                    if ( $key == 'disallow_file_edit' ) {
+                        $security_class->wple_disallow_file_edit();
                     } else {
-                        if ( $key == 'deny_php_uploads' ) {
-                            $security_class->wple_deny_php_in_uploads( true );
+                        if ( $key == 'anyone_can_register' ) {
+                            $security_class->wple_anyone_can_register( false );
                         } else {
-                            if ( $key == 'disable_directory_listing' ) {
-                                $security_class->wple_disable_directory_listing( true );
+                            if ( $key == 'deny_php_uploads' ) {
+                                $security_class->wple_deny_php_in_uploads( true );
                             } else {
-                                if ( $key == 'disable_poweredby' ) {
-                                    $security_class->wple_disable_x_poweredby_header( true );
+                                if ( $key == 'disable_directory_listing' ) {
+                                    $security_class->wple_disable_directory_listing( true );
+                                } else {
+                                    if ( $key == 'disable_poweredby' ) {
+                                        $security_class->wple_disable_x_poweredby_header( true );
+                                    }
                                 }
                             }
                         }
