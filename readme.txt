@@ -5,7 +5,7 @@ Requires at least: 5.4
 License: GPL3
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 7.8.7.4
+Stable tag: 7.8.7.5
 
 Lifetime SSL solution - Free SSL certificate & HTTPS redirect, fix insecure site / SSL errors, Security headers, Login Security & Passkey.
 
@@ -182,6 +182,10 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 7.8.7.5 =
+* Other plugins popup
+* Certpanel
 
 = 7.8.7.4 =
 * Removed a section on SSL health

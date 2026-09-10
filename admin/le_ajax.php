@@ -155,7 +155,7 @@ class WPLE_Ajax
 
                         update_option('wple_stage', 'failed_httpverification_' . intval($newcount)); //pro
 
-                        WPLE_Trait::wple_logger("HTTP challenge file (" . $domain . "/.well-known/acme-challenge/" . $chfile . ") checked locally - found invalid ($chfileexists)", 'success', 'a', false);
+                        WPLE_Trait::wple_logger("HTTP challenge file (" . $domain . "/.well-known/acme-challenge/" . $chfile . ") checked locally - found invalid ($chfileexists For any help - please open support ticket at https://wordpress.org/support/plugin/wp-letsencrypt-ssl/#new-topic-0)", 'success', 'a', false);
                         WPLE_Trait::wple_send_log_data();
 
                         echo 'fail';
@@ -246,6 +246,8 @@ class WPLE_Ajax
                     echo  1;
                     exit;
                 } else {
+                    WPLE_Trait::wple_logger("For any help - please open support ticket at https://wordpress.org/support/plugin/wp-letsencrypt-ssl/#new-topic-0", "success", "a");
+
                     update_option('wple_stage', 'failed_dns_verification');
 
                     echo  'fail';

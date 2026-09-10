@@ -142,7 +142,7 @@ class WPLE_Trait {
         <li><a href="' . admin_url( '/admin.php?page=wp_encryption_howto_videos' ) . '"><span class="dashicons dashicons-video-alt3"></span> ' . esc_html__( 'Videos', 'wp-letsencrypt-ssl' ) . '</a></li>
         <li><a href="' . admin_url( '/admin.php?page=wp_encryption_ssl_health' ) . '"><span class="dashicons dashicons-heart"></span> ' . esc_html__( 'SSL Health', 'wp-letsencrypt-ssl' ) . '</a></li>
         <li><a href="' . admin_url( '/admin.php?page=wp_encryption_security' ) . '"><span class="dashicons dashicons-visibility"></span> ' . esc_html__( 'Security', 'wp-letsencrypt-ssl' ) . '</a></li>';
-        $html .= '<li><a href="https://wordpress.org/support/plugin/wp-letsencrypt-ssl/#new-topic-0" target="_blank" rel="nofollow"><span class="dashicons dashicons-sos"></span> ' . esc_html__( 'Support', 'wp-letsencrypt-ssl' ) . '</a></li>';
+        ///$html .= '<li><a href="https://wordpress.org/support/plugin/wp-letsencrypt-ssl/#new-topic-0" target="_blank" rel="nofollow"><span class="dashicons dashicons-sos"></span> ' . esc_html__('Support', 'wp-letsencrypt-ssl') . '</a></li>';
         $html .= '</ul></div>';
     }
 
@@ -1150,6 +1150,57 @@ class WPLE_Trait {
             return true;
         }
         return false;
+    }
+
+    public static function wple_plugin_install_url( $slug ) {
+        $action = 'install-plugin';
+        $pluginstallURL = wp_nonce_url( add_query_arg( array(
+            'action' => $action,
+            'plugin' => $slug,
+        ), admin_url( 'update.php' ) ), $action . '_' . $slug );
+        return esc_url( $pluginstallURL );
+    }
+
+    public static function wple_other_plugins_popup( $weekly_once = false ) {
+        if ( $weekly_once ) {
+            if ( get_transient( 'wple_other_plugins_popup_shown' ) ) {
+                return '';
+            } else {
+                set_transient( 'wple_other_plugins_popup_shown', true, WEEK_IN_SECONDS );
+            }
+        }
+        $html = '<div id="wple-other-plugins-popup">
+            <div class="wple-other-plugins-popup-content">
+            <div class="wple-other-plugins-popup-header">
+                <h2>We think you will like this</h2>
+                <span class="wple-close-popup" onclick="document.getElementById(\'wple-other-plugins-popup\').classList.remove(\'active\');">&times;</span>
+            </div>
+            <p>WP Encryption is also the author of below awesome plugins focused on simplicity and security.</p>
+            <div class="wple-other-plugins-popup-inner">
+                    <ul>
+                        <li>
+                        <a href="https://wordpress.org/plugins/inboxauth-email-authentication/" target="_blank"><img src="' . WPLE_URL . 'admin/assets/ia-icon.png"><b>InboxAuth</b> - Check if spammers are sending fake emails with @' . esc_html( self::get_root_domain() ) . ' email ID</a>
+                        <a href="' . esc_url( self::wple_plugin_install_url( 'inboxauth-email-authenticity' ) ) . '" target="_blank">Install</a>
+                        </li>
+                        <li>
+                        <a href="https://wordpress.org/plugins/backup-bolt/" target="_blank"><img src="' . WPLE_URL . 'admin/assets/bb-icon.png"><b>Backup Bolt</b> - Zip backup your site within seconds and download</a>
+                        <a href="' . esc_url( self::wple_plugin_install_url( 'backup-bolt' ) ) . '" target="_blank">Install</a>
+                        </li>                        
+                    </ul>
+                <button class="wple-other-plugins-popup-close-btn" onclick="document.getElementById(\'wple-other-plugins-popup\').classList.remove(\'active\');">Close</button>
+            </div>
+            </div>
+        </div>
+        <script>
+        setTimeout(function() {
+            var opopup = document.getElementById(\'wple-other-plugins-popup\');
+            if (opopup) {
+                opopup.classList.add(\'active\');
+            }
+        }, 5000);
+        </script>
+        ';
+        return $html;
     }
 
 }

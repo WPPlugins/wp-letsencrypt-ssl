@@ -713,6 +713,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
             $html .= $this->wple_ssl_score();
             $html .= $this->wple_ssl_settings();
             $html .= '</div>';
+            $html .= WPLE_Trait::wple_other_plugins_popup( true );
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe because all dynamic data is escaped
             echo $html;
         }

@@ -3490,6 +3490,120 @@ div#wple-sslgenerator a:focus {
   background: linear-gradient(45deg, #067537, #2daf55);
 }
 
+div#wple-completed {
+  position: relative;
+}
+
+div#wple-other-plugins-popup {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.5s ease;
+  z-index: 9;
+}
+
+.wple-other-plugins-popup-content {
+  width: 480px;
+  max-width: calc(100% - 100px);
+  padding: 40px;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.wple-other-plugins-popup-content h2 {
+  margin: 0 !important;
+  text-align: left !important;
+  font-size: 21px !important;
+}
+
+.wple-other-plugins-popup-inner ul li {
+  display: inline-flex;
+  margin-bottom: 20px;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  align-items: center;
+}
+
+.wple-other-plugins-popup-inner ul li a {
+  text-decoration: none;
+  color: #666;
+}
+
+.wple-other-plugins-popup-inner ul li a:nth-child(2) {
+  width: 60px;
+  min-width: 60px;
+  font-weight: 600;
+  background: #eee;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 5px;
+  padding: 10px 0;
+}
+
+button.wple-other-plugins-popup-close-btn {
+  background: #eee;
+  border: none;
+  width: 180px;
+  padding: 7px;
+  border-radius: 5px;
+  margin: 5px 10px -10px;
+  cursor: pointer;
+}
+
+.wple-other-plugins-popup-inner ul li a:nth-child(2):hover {
+  background: #ddd;
+}
+
+.wple-other-plugins-popup-inner {
+  text-align: center;
+}
+
+button.wple-other-plugins-popup-close-btn:hover {
+  background: #ddd;
+}
+
+.wple-other-plugins-popup-content p {
+  margin-bottom: 20px;
+  color: #666;
+}
+
+.wple-other-plugins-popup-inner ul li a img {
+  max-width: 35px;
+  float: left;
+  margin-right: 10px;
+}
+
+.wple-other-plugins-popup-header span {
+  font-size: 30px;
+  color: #ccc;
+  margin-top: 5px;
+  cursor: pointer;
+}
+
+.wple-other-plugins-popup-header {
+  display: inline-flex;
+  gap: 10px;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.wple-other-plugins-popup-header span:hover {
+  color: #aaa;
+}
+
+div#wple-other-plugins-popup:not(.active) {
+  display: none !important;
+}
+
 @media (max-width: 991px) {
   div#wple-ssl-health > div {
     width: auto !important;
