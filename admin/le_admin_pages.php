@@ -181,6 +181,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
             global $submenu;
             if ( is_array( $submenu ) && array_key_exists( 'wp_encryption', $submenu ) ) {
                 foreach ( $submenu['wp_encryption'] as $key => $val ) {
+                    $submenu['wp_encryption'][$key][4] = sanitize_html_class( $val[2] );
                     if ( in_array( 'wp_encryption_upgrade', $val ) ) {
                         $submenu['wp_encryption'][$key][0] = '<span style="color:#adff2f">' . esc_html( $submenu['wp_encryption'][$key][0] ) . '</span>';
                         $submenu['wp_encryption'][$key][2] = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=upgradepro&utm_campaign=wpencryption';

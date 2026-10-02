@@ -54,6 +54,7 @@ class WPLE_Admin {
         new WPLE_Handler();
         ///wple_fs()->add_filter('freemius_pricing_js_path', [$this, 'my_custom_pricing_js_path']);
         add_action( 'admin_enqueue_scripts', array($this, 'wple_admin_styles') );
+        add_action( 'admin_enqueue_scripts', array($this, 'wple_tour_assets') );
         add_action( 'admin_menu', array($this, 'wple_admin_menu_page') );
         add_action(
             'before_wple_admin_form',
@@ -177,6 +178,32 @@ class WPLE_Admin {
         // }
     }
 
+    public function wple_tour_assets( $hook_suffix ) {
+        if ( 'toplevel_page_' . WPLE_SLUG !== $hook_suffix ) {
+            return;
+        }
+        wp_enqueue_style(
+            WPLE_NAME . '-tourguide',
+            WPLE_URL . 'admin/css/tourguide.min.css',
+            [],
+            WPLE_PLUGIN_VER
+        );
+        wp_enqueue_script(
+            WPLE_NAME . '-tourguide',
+            WPLE_URL . 'admin/js/tourguide.js',
+            [],
+            WPLE_PLUGIN_VER,
+            true
+        );
+        wp_enqueue_script(
+            WPLE_NAME . '-tour',
+            WPLE_URL . 'admin/js/wple-tour.js',
+            [WPLE_NAME . '-tourguide'],
+            WPLE_PLUGIN_VER,
+            true
+        );
+    }
+
     /**
      * Register plugin page
      *
@@ -206,7 +233,7 @@ class WPLE_Admin {
             delete_option( 'wple_plan_choose' );
             update_option( 'wple_version', WPLE_PLUGIN_VER );
         } else {
-            if ( version_compare( get_option( 'wple_version' ), '7.8.7.4', '<=' ) ) {
+            if ( version_compare( get_option( 'wple_version' ), '7.8.7.5', '<=' ) ) {
                 delete_option( 'wple_plan_choose' );
                 update_option( 'wple_version', WPLE_PLUGIN_VER );
             }

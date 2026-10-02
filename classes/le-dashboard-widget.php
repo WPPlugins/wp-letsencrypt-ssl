@@ -175,7 +175,7 @@ if (!class_exists('WPLE_Dashboard_Widget')) {
         private function count_vulnerability_entries($items)
         {
             $count = 0;
-
+            //multiple vulnerabilities within each component are counted here. so 3 comp's could include 15 vulnerabilities.
             foreach ($items as $item) {
                 if (is_array($item)) {
                     if (isset($item['label']) || isset($item['desc']) || isset($item['severity'])) {
