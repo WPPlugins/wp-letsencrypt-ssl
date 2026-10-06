@@ -33,7 +33,7 @@ require_once dirname( __DIR__ ) . '/classes/le-advanced-scanner.php';
 require_once dirname( __DIR__ ) . '/classes/le-security.php';
 if ( !class_exists( 'WPLE_SubAdmin' ) ) {
     class WPLE_SubAdmin extends WPLE_Admin_Page {
-        private $threats = array();
+        private $threats;
 
         public function __construct() {
             add_action( 'admin_menu', [$this, 'wple_register_admin_pages'], 11 );
@@ -710,7 +710,14 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
          * @return void
          */
         public function wple_sslhealth_page() {
-            $html = '<div id="wple-ssl-health">';
+            $pluginmode = 'FREE';
+            $errorclass = '';
+            $html = '
+            <div class="wple-header">
+            <div>
+            <img src="' . esc_url( WPLE_URL ) . 'admin/assets/logo.png" class="wple-logo"/> <span class="wple-version">v' . esc_html( WPLE_PLUGIN_VER ) . ' <span class="wple-pmode' . $errorclass . '">' . $pluginmode . '</span></span>
+            </div></div>';
+            $html .= '<div id="wple-ssl-health">';
             $html .= $this->wple_ssl_score();
             $html .= $this->wple_ssl_settings();
             $html .= '</div>';
@@ -721,9 +728,9 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
 
         private function wple_ssl_score() {
             $scorecard = array(
-                'valid_ssl'           => 10,
+                'valid_ssl'           => 20,
                 'ssl_redirect'        => 10,
-                'mixed_content_fixer' => 10,
+                'mixed_content_fixer' => 0,
                 'hsts'                => 10,
                 'security_headers'    => 10,
                 'httponly_cookies'    => 10,
@@ -1000,7 +1007,8 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
                 'vulnerability_scan',
                 'notify_vulnerability_scan',
                 'autofix_vulnerability_scan',
-                'dashboard_widget'
+                'dashboard_widget',
+                'mixed_content_fixer'
             );
             $no_writing = array(
                 'ssl_monitoring',
@@ -1163,7 +1171,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
          * @return $tests
          */
         public function wple_vulnerable_components( $tests ) {
-            $this->threats = get_transient( 'wple_vulnerability_scan' );
+            $this->threats = get_option( 'wple_vulnerability_scan' );
             if ( is_array( $this->threats ) && count( $this->threats ) > 0 ) {
                 // echo '<pre>';
                 // print_r($this->threats);
@@ -1309,7 +1317,14 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
          * @return html
          */
         public function wple_security_page() {
-            $html = '<div id="wple-ssl-health" class="wple-security">';
+            $pluginmode = 'FREE';
+            $errorclass = '';
+            $html = '
+            <div class="wple-header">
+            <div>
+            <img src="' . esc_url( WPLE_URL ) . 'admin/assets/logo.png" class="wple-logo"/> <span class="wple-version">v' . esc_html( WPLE_PLUGIN_VER ) . ' <span class="wple-pmode' . $errorclass . '">' . $pluginmode . '</span></span>
+            </div></div>';
+            $html .= '<div id="wple-ssl-health" class="wple-security">';
             $html .= WPLE_Security::wple_security_score();
             $html .= '<div class="wple-activessl-info">
             <div class="wple-activessl-info-inner">
@@ -1412,14 +1427,14 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
                 $output .= '<div class="plan-toggler" style="text-align: left; margin: 40px 0 0px;">
       <span></span>
       <label class="toggle">
-      <input class="toggle-checkbox wple-setting" data-opt="' . esc_attr( $optarr['key'] ) . '" type="checkbox" ' . checked( get_option( "wple_" . esc_attr( $optarr['key'] ) ), "1", false ) . disabled( $disabled, '1', false ) . '>
+      <input class="toggle-checkbox wple-setting" data-opt="' . esc_attr( $optarr['key'] ) . '" type="checkbox" ' . checked( intval( get_option( "wple_" . esc_attr( $optarr['key'] ) ) ), "1", false ) . disabled( $disabled, '1', false ) . '>
       <div class="toggle-switch disabled' . intval( $disabled ) . '" style="transform: scale(0.6);"></div>
       
       </label>
       </div>';
                 $output .= '</li>';
             }
-            $threats = get_transient( 'wple_vulnerability_scan' );
+            $threats = get_option( 'wple_vulnerability_scan' );
             $threatcount = 0;
             $vuln_table = '<h3 style="text-align:center">Please run the scan to detect vulnerabilities</h3>';
             if ( is_array( $threats ) && count( $threats ) == 0 ) {
@@ -1471,9 +1486,9 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
                 $vuln_table .= '<div class="wple-vuln-pro">' . esc_html__( 'Potential vulnerabilities may have existed on your site for days—undetected. Upgrade to the Pro version and get instant alerts the moment a threat is found, thanks to our automated daily security scans.', 'wp-letsencrypt-ssl' ) . '</div>';
             }
             $vuln_style = '';
-            if ( !get_option( 'wple_vulnerability_scan' ) ) {
-                $vuln_style = 'display:none';
-            }
+            // if (!get_option('wple_vulnerability_scan')) {
+            //     $vuln_style = 'display:none';
+            // }
             $vulnerabilityexists = ( $threatcount > 0 ? 'wple-vuln-active' : '' );
             $scantime = '---';
             if ( $lastscantime = get_option( 'wple_vulnerability_lastscan' ) ) {

@@ -300,7 +300,7 @@ class WPLE_Handler {
                 }
             }
         }
-        set_transient( 'wple_vulnerability_scan', $threats, 0 );
+        update_option( 'wple_vulnerability_scan', $threats );
     }
 
     public function wple_malware_scan() {

@@ -163,7 +163,7 @@ if (!class_exists('WPLE_Dashboard_Widget')) {
 
         private function get_vulnerability_issue_count()
         {
-            $threats = get_transient('wple_vulnerability_scan');
+            $threats = get_option('wple_vulnerability_scan');
 
             if (!is_array($threats)) {
                 return 0;
