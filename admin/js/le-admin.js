@@ -23,7 +23,11 @@
   if (localStorage.getItem("le-state") !== null) {
     var section = localStorage.getItem("le-state");
 
-    $(".le-section-title[data-section=" + section + "]").click();
+    document.querySelectorAll(".le-section-title").forEach(function (element) {
+      if (element.getAttribute("data-section") === section) {
+        element.click();
+      }
+    });
   }
 
   // Since 2.5.0
@@ -154,9 +158,9 @@
           //   alert("Partially verified. Could not verify " + String(response));
         } else {
           //fail
-          if (response.indexOf("ul") >= 0) {
-            $("#wple-letsdebug").html(response);
-          }
+          // if (response.indexOf("ul") >= 0) {
+          //   $("#wple-letsdebug").html(response);
+          // }
 
           $(".dns-notvalid").addClass("active");
         }
@@ -214,9 +218,9 @@
         } else {
           //fail
 
-          if (response.indexOf("ul") >= 0) {
-            $("#wple-letsdebug").html(response);
-          }
+          // if (response.indexOf("ul") >= 0) {
+          //   $("#wple-letsdebug").html(response);
+          // }
 
           $(".http-notvalid").addClass("active");
         }
@@ -256,8 +260,6 @@
       return false;
     }
   });
-
-  
 
   $(".wple_include_www").change(function () {
     if ($(this).is(":checked")) {
@@ -428,7 +430,7 @@
     var $this = $(this);
 
     jQuery.ajax({
-      method: "GET",
+      method: "POST",
       url: ajaxurl,
       dataType: "text",
       data: {
@@ -914,8 +916,10 @@
   }
 
   function base64ToUint8Array(base64) {
-    // server uses base64 (not base64url)
-    const raw = atob(base64);
+    // Accept both standard Base64 and unpadded Base64URL from the server.
+    let normalized = base64.replace(/-/g, "+").replace(/_/g, "/");
+    while (normalized.length % 4) normalized += "=";
+    const raw = atob(normalized);
     const arr = new Uint8Array(raw.length);
     for (let i = 0; i < raw.length; ++i) arr[i] = raw.charCodeAt(i);
     return arr;
@@ -972,7 +976,7 @@
       }
 
       const options = optResp.data;
-      // convert server base64 -> Uint8Array
+      // convert server base64url -> Uint8Array
       options.challenge = base64ToUint8Array(options.challenge);
       options.user.id = base64ToUint8Array(options.user.id);
 
@@ -1002,7 +1006,7 @@
       const payload = {
         action: "wple_register_passkey",
         nonce: SCAN.nc,
-        challenge: arrayBufferToBase64(optResp.data.challenge), // original base64 challenge from server
+        challenge: arrayBufferToBase64Url(options.challenge),
         id: cred.id,
         rawId: arrayBufferToBase64(cred.rawId),
         type: cred.type,

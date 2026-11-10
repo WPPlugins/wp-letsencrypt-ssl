@@ -76,12 +76,16 @@ class LEFunctions
         $details = openssl_pkey_get_details($res);
 
         if ($directory !== null && $directory !== '') {
+            $directory = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR;
             $privateKeyFile = $directory . $privateKeyFile;
             $publicKeyFile = $directory . $publicKeyFile;
         }
 
         file_put_contents($privateKeyFile, $privateKey);
         file_put_contents($publicKeyFile, $details['key']);
+
+        chmod($privateKeyFile, 0600);
+        chmod($publicKeyFile, 0644);
 
         //openssl_pkey_free($res);
     }
@@ -92,7 +96,7 @@ class LEFunctions
      * @param string	$directory		The directory in which to store the new keys. If set to null or empty string - privateKeyFile and publicKeyFile will be treated as absolute paths.
      * @param string	$privateKeyFile	The filename for the private key file.
      * @param string	$publicKeyFile  The filename for the public key file.
-     * @param string	$keysize  		EC key size, possible values are 256 (prime256v1) or 384 (secp384r1), default is 256
+     * @param string	$keySize  		EC key size, possible values are 256 (prime256v1) or 384 (secp384r1), default is 256
      */
     public static function ECGenerateKeys($directory, $privateKeyFile = 'private.pem', $publicKeyFile = 'public.pem', $keySize = 256)
     {
@@ -116,6 +120,7 @@ class LEFunctions
         $details = openssl_pkey_get_details($res);
 
         if ($directory !== null && $directory !== '') {
+            $directory = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR;
             $privateKeyFile = $directory . $privateKeyFile;
             $publicKeyFile = $directory . $publicKeyFile;
         }
@@ -166,8 +171,21 @@ class LEFunctions
     public static function log($data, $function = '')
     {
         $handle = fopen(WPLE_DEBUGGER . 'debug.log', 'a');
+        if (false === $handle) {
+            return;
+        }
+
         $log = "[" . date('d-m-Y H:i:s') . "] :\n";
-        $log .= is_array($data) ? json_encode($data) . "\n\n" : $data . "\n\n";
+        if (is_array($data) || is_object($data)) {
+            $encoded_data = json_encode($data);
+            $data = false !== $encoded_data ? $encoded_data : print_r($data, true);
+        } elseif (is_scalar($data) || null === $data) {
+            $data = (string) $data;
+        } else {
+            $data = print_r($data, true);
+        }
+
+        $log .= $data . "\n\n";
         fwrite($handle, $log);
         fclose($handle);
     }
@@ -270,6 +288,7 @@ class LEFunctions
      */
     public static function createhtaccess($directory)
     {
+        $directory = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR;
         $htaccess = '<ifModule mod_authz_core.c>' . "\n"
             . '    Require all denied' . "\n"
             . '    <FilesMatch ^>' . "\n"

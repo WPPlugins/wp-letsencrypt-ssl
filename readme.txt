@@ -1,13 +1,13 @@
-=== WP Encryption: One Click SSL / HTTPS, Security Headers, HTTPS redirect, Security ===
+=== WP Encryption: One Click SSL / HTTPS & Free SSL certificate, HTTPS redirect ===
 Contributors: gowebsmarty, gwsharsha
-Tags: ssl, https, https redirect, ssl certificate, hsts
+Tags: ssl, https, https redirect, ssl certificate, force https
 Requires at least: 5.4
 License: GPL3
-Tested up to: 7.2
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 7.8.8.2
+Stable tag: 8.0.0.0
 
-Lifetime SSL solution - Free SSL certificate & HTTPS redirect, fix insecure site / SSL errors, security headers, WP Security score & hardening.
+Lifetime SSL solution - Free SSL certificate & HTTPS redirect, force HTTPS, fix insecure site / SSL errors, security headers.
 
 == Description ==
 
@@ -36,7 +36,7 @@ https://youtu.be/jrkFwFH7r6o
 
 [BUY PREMIUM VERSION](https://wpencryption.com/?utm_source=wordpress&utm_medium=premiumfeatures&utm_campaign=wpencryption)
 
-== FREE HTTPS PLUGIN FEATURES ==
+== FREE SSL PLUGIN FEATURES ==
 
 https://youtu.be/aKvvVlAlZ14
 
@@ -106,7 +106,7 @@ Many thanks to the generous efforts of our translators.
 
 If you would like to translate plugin to your language, [Feel free to sign up and start translating!](https://translate.wordpress.org/projects/wp-plugins/wp-letsencrypt-ssl/)
 
-== LOVE WP ENCRYPTION HTTPS PLUGIN? =
+== LOVE WP ENCRYPTION SSL PLUGIN? =
 
 If you find this plugin useful, please leave a [positive review](https://wordpress.org/support/plugin/wp-letsencrypt-ssl/reviews/). Your reviews are our biggest motivation for further development of plugin.
 
@@ -184,6 +184,21 @@ Security is an important subject regarding SSL/TLS certificates, of course. It i
 7. Mixed Content Scanner to identify insecure contents on HTTPS site
 
 == Changelog ==
+
+= 8.0.0.0 =
+* In-Depth security analysis & several security improvements have been made
+* Improved PHP8+ support and errors/warnings resolved along with TypeErrors
+* Time sensitive code improvements with performance enhancements
+* Passkeys improved and challenge expired issue resolved
+* More concious download handling of cert, key and cabundle
+* PRO: Much better cryptographic storage of credentials
+* PRO: Kindly re-input your panel info and save if you are using any of login methods for automatic SSL installation or DNS verification
+* Force HTTPS via WordPress improved for better handling of Cloudflare & Rever proxies.
+* Improved variable check to avoid wsod
+* Mixed content scanner improvements
+* Removed unused psrlogging code
+* PHP intelephense issues resolved
+* Resolved an issue with HTTPS validation for non-cpanel sites
 
 = 7.8.8.2 =
 * Mixed content fixer desc & improvements

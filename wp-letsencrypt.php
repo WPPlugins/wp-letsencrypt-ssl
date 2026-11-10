@@ -7,7 +7,7 @@
  * Plugin Name:       WP Encryption - One Click SSL & Force HTTPS
  * Plugin URI:        https://wpencryption.com
  * Description:       Secure your WordPress site with free SSL certificate and force HTTPS. Enable HTTPS padlock. Just activating this plugin won't help! - Please run the SSL install form of WP Encryption found on left panel. Enjoy the NEW Advanced security features including malware scan, vulnerability scan, file integrity monitoring, security hardening & more.
- * Version:           7.8.8.2
+ * Version:           8.0.0.0
  * Author:            WP Encryption SSL
  * Author URI:        https://wpencryption.com
  * License:           GNU General Public License v3.0
@@ -80,7 +80,7 @@ if ( function_exists( 'wple_fs' ) ) {
  * Definitions
  */
 if ( !defined( 'WPLE_PLUGIN_VER' ) ) {
-    define( 'WPLE_PLUGIN_VER', '7.8.8.2' );
+    define( 'WPLE_PLUGIN_VER', '8.0.0.0' );
 }
 if ( !defined( 'WPLE_BASEE' ) ) {
     define( 'WPLE_BASEE', plugin_basename( __FILE__ ) );
@@ -107,6 +107,13 @@ if ( !defined( 'WPLE_UPLOADS' ) ) {
 }
 if ( !defined( 'WPLE_DEBUGGER' ) ) {
     define( 'WPLE_DEBUGGER', WPLE_UPLOADS . 'wp_encryption/' );
+}
+if ( !file_exists( WPLE_DEBUGGER ) ) {
+    wp_mkdir_p( WPLE_DEBUGGER );
+}
+$wple_debug_htaccess = trailingslashit( WPLE_DEBUGGER ) . '.htaccess';
+if ( !file_exists( $wple_debug_htaccess ) ) {
+    file_put_contents( $wple_debug_htaccess, '<Files "debug.log">' . "\n" . '<IfModule mod_authz_core.c>' . "\n" . 'Require all denied' . "\n" . '</IfModule>' . "\n" . '<IfModule !mod_authz_core.c>' . "\n" . 'Order allow,deny' . "\n" . 'Deny from all' . "\n" . '</IfModule>' . "\n" . '</Files>' );
 }
 // require composer autoloader if present
 $composer_autoload = __DIR__ . '/vendor/autoload.php';

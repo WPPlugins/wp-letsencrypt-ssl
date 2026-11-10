@@ -106,7 +106,7 @@ class WPLE_Admin {
         add_filter( 'fs_uninstall_reasons_wp-letsencrypt-ssl', [$this, 'wple_oneyearprom'], 1 );
         add_action( 'wple_init_ssllabs', [$this, 'wple_initialize_ssllabs'] );
         add_action( 'wple_init_panels_check', [$this, 'wple_deeper_check_panels'] );
-        //7.8.7.2
+        //7.8.7.2 //ran after 5secs of activating plugin
         add_action( 'wple_ssl_expiry_update', [$this, 'wple_update_expiry_ssllabs'] );
         //daily once cron
         add_action( 'wple_remindlater_trial', array($this, 'wple_show_trial_notice') );
@@ -233,7 +233,7 @@ class WPLE_Admin {
             delete_option( 'wple_plan_choose' );
             update_option( 'wple_version', WPLE_PLUGIN_VER );
         } else {
-            if ( version_compare( get_option( 'wple_version' ), '7.8.8.0', '<=' ) ) {
+            if ( version_compare( get_option( 'wple_version' ), '7.8.8.2', '<=' ) ) {
                 delete_option( 'wple_plan_choose' );
                 update_option( 'wple_version', WPLE_PLUGIN_VER );
             }
@@ -241,7 +241,7 @@ class WPLE_Admin {
         ///if (array_key_exists('SERVER_ADDR', $_SERVER)) update_option('wple_sourceip', $_SERVER['SERVER_ADDR']); //Used later for LE requests
         //show trial prom after a day
         if ( $activated = get_option( 'wple_activate' ) ) {
-            $after3days = strtotime( '+1 day', $activated );
+            $after3days = strtotime( '+2 day', $activated );
             if ( time() >= $after3days ) {
                 if ( FALSE === get_option( 'wple_notice_disabled_trial' ) && !wp_next_scheduled( 'wple_remindlater_trial' ) ) {
                     update_option( 'wple_notice_trial', true );
@@ -329,9 +329,9 @@ class WPLE_Admin {
                 'plugin' => $slug,
             ), admin_url( 'update.php' ) ), $action . '_' . $slug );
             $html .= '
-      <div class="le-powered">
-      <span style="display: flex;align-items: center;"><strong>Recommended:-</strong> Before enforcing HTTPS, We highly recommend taking a backup of your site using some good backup plugin like <img src="' . WPLE_URL . 'admin/assets/backup-bolt.png" style="max-width:120px"> - <a href="' . $pluginstallURL . '" target="_blank">Install & Activate Backup Bolt</a> | <a href="#" class="wple-backup-skip">Ignore</a></span>    
-      </div>';
+            <div class="le-powered">
+            <span style="display: flex;align-items: center;"><strong>Recommended:-</strong> Before enforcing HTTPS, We highly recommend taking a backup of your site using some good backup plugin like <img src="' . WPLE_URL . 'admin/assets/backup-bolt.png" style="max-width:120px"> - <a href="' . $pluginstallURL . '" target="_blank">Install & Activate Backup Bolt</a> | <a href="#" class="wple-backup-skip">Ignore</a></span>    
+            </div>';
         }
         $mappeddomain = '';
         $formheader = esc_html__( 'SSL INSTALL FORM - ENTER YOUR EMAIL BELOW & GENERATE SSL CERTIFICATE', 'wp-letsencrypt-ssl' );
@@ -347,7 +347,7 @@ class WPLE_Admin {
         }
         //since 5.3.4
         $tempdomain = '';
-        if ( false !== stripos( $maindomain, 'temp.domains' ) || false !== stripos( $maindomain, '~' ) ) {
+        if ( false !== stripos( $maindomain, 'temp.domains' ) || false !== stripos( $maindomain, 'mybluehost' ) || false !== stripos( $maindomain, '~' ) ) {
             $tempdomain = '<p style="width: 800px; max-width:100%; margin: 5px auto 20px;">' . sprintf(
                 esc_html__( "%sWARNING:%s You are trying to install SSL for %stemporary domain%s which is not possible. Please point your real domain like wpencryption.com to your site and update your site url in %ssettings%s > %sgeneral%s before you could generate SSL.", "wp-letsencrypt-ssl" ),
                 "<strong>",
@@ -474,6 +474,17 @@ class WPLE_Admin {
       <div class="wple-www' . $showonpro . '"><strong>' . $wwwdomain . '</strong></div>
       <div class="wple-wc"><strong>*.' . $nonwww . '</strong></div>
     </div>';
+        if ( !wple_fs()->is__premium_only() && $tempdomain == '' ) {
+            $site__url = site_url();
+            $host = strtolower( wp_parse_url( $site__url, PHP_URL_HOST ) );
+            $parts = explode( '.', $host );
+            $is_subdomain = count( $parts ) > 2;
+            if ( $is_subdomain ) {
+                $html .= '<div class="wple-subdomain-tip">
+                <p>Want to secure multiple subdomains with a single SSL certificate? Upgrade to PRO to generate and manage a wildcard SSL certificate covering all your subdomains. Plans are available for 3 sites or unlimited sites, depending on your needs.</p>
+                </div>';
+            }
+        }
         ob_start();
         do_action( 'before_wple_admin_form', $html );
         $html .= ob_get_contents();
@@ -505,7 +516,9 @@ class WPLE_Admin {
     public function wple_debug_log( $html ) {
         if ( !file_exists( WPLE_DEBUGGER ) ) {
             wp_mkdir_p( WPLE_DEBUGGER );
-            $htacs = '<Files debug.log>' . "\n" . 'Order allow,deny' . "\n" . 'Deny from all' . "\n" . '</Files>';
+        }
+        if ( !file_exists( WPLE_DEBUGGER . '.htaccess' ) ) {
+            $htacs = '<Files debug.log>' . "\n" . '<IfModule mod_authz_core.c>' . "\n" . 'Require all denied' . "\n" . '</IfModule>' . "\n" . '<IfModule !mod_authz_core.c>' . "\n" . 'Order allow,deny' . "\n" . 'Deny from all' . "\n" . '</IfModule>' . "\n" . '</Files>';
             file_put_contents( WPLE_DEBUGGER . '.htaccess', $htacs );
         }
         //show only upon error since 4.6.0
@@ -603,6 +616,7 @@ class WPLE_Admin {
 
     /**
      * Upgrade to PRO
+     * this contains updated version than wple_upgrade_promo_block in le-admin-pages
      *
      * @param string $html
      * @since 2.5.0
@@ -643,11 +657,22 @@ class WPLE_Admin {
                 }
             }
         }
-        $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <b>' . esc_html( $servertype ) . '</b>! Avoid manual SSL renewals every 90 days - Enjoy automatic renewal with PRO version.</strong>';
-        ///$compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption#pricing';
-        $compareurl = admin_url( '/admin.php?page=wp_encryption&comparison=1' );
+        $serverurl = '#';
+        $serverhost = wp_parse_url( site_url(), PHP_URL_HOST );
+        $serverports = array(
+            'CPANEL'      => 2083,
+            'PLESK'       => 8443,
+            'DIRECTADMIN' => 2222,
+        );
+        if ( isset( $serverports[strtoupper( $servertype )] ) && $serverhost ) {
+            $serverurl = 'https://' . $serverhost . ':' . $serverports[strtoupper( $servertype )];
+        }
+        $servericon = ( in_array( strtoupper( $servertype ), array('CPANEL', 'PLESK', 'DIRECTADMIN'), true ) ? ' <span class="dashicons dashicons-external"></span>' : '' );
+        $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <a href="' . esc_url( $serverurl ) . '" target="_blank" class="upgrade-servertype">' . esc_html( $servertype ) . $servericon . '</a> — Eliminate manual SSL renewals every 90 days and switch to automatic renewal with PRO.</strong>';
+        $compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption#pricing';
+        ///$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
         if ( $nopricing ) {
-            $compareurl = admin_url( '/admin.php?page=wp_encryption&comparison=1' );
+            ///$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
             //$upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=11394&plan_name=pro&billing_cycle=annual&pricing_id=11717&currency=usd');
             //$upgradeurl = 'https://checkout.freemius.com/mode/dialog/plugin/5090/plan/10643/'; //CDN
             $html .= '<div class="wple-error-firewall fire-pro wple-procdn">
@@ -771,7 +796,7 @@ class WPLE_Admin {
             '</strong>',
             '<strong>',
             '</strong>'
-        ) . '. ' . esc_html( "You can also download the cert files to your local computer, right click > open with notepad to view/copy", "wp-letsencrypt-ssl" ) . '</li>
+        ) . '. ' . esc_html( "You can also download the cert files to your local computer, right click > open with notepad to view/copy" ) . '</li>
           <li>';
         WPLE_Trait::wple_copy_and_download( $html );
         $nonroot_instruction = sprintf(
@@ -859,6 +884,7 @@ class WPLE_Admin {
         $error_code = get_option( 'wple_error' );
         $generic = esc_html__( 'There was some issue while generating SSL for your site. Please check debug log or try Reset option once.', 'wp-letsencrypt-ssl' );
         $generic .= '<p style="font-size:16px;color:#888">' . sprintf( esc_html__( 'Feel free to open support ticket at %s for any help.', 'wp-letsencrypt-ssl' ), 'https://wordpress.org/support/plugin/wp-letsencrypt-ssl/#new-topic-0' ) . '</p>';
+        $firerec = '';
         $firerec = sprintf( esc_html__( "We highly recommend upgrading to our %sPRO%s annual plan which works on all types of hosting platforms.", 'wp-letsencrypt-ssl' ), '<a href="' . admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=annual&pricing_id=7965&currency=usd' ) . '">', '</a>' );
         $thirdparty = esc_html__( "Your hosting server don't seem to support third party SSL.", "wp-letsencrypt-ssl" );
         if ( $error_code == 1 || $error_code == 400 ) {
@@ -957,7 +983,7 @@ class WPLE_Admin {
      */
     public function wple_reset_success() {
         echo '<div class="notice notice-success is-dismissable">
-    <p>' . esc_html( 'Reset successful!. You can start with the SSL install process again.', 'wp-letsencrypt-ssl' ) . '</p>
+    <p>' . esc_html( 'Reset successful!. You can start with the SSL install process again.' ) . '</p>
     </div>';
     }
 

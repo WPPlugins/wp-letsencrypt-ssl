@@ -61,18 +61,21 @@ class LEAuthorization
     $this->connector = $connector;
     $this->log = $log;
     $this->authorizationURL = $authorizationURL;
+    $this->identifier = array();
+    $this->status = 'invalid';
+    $this->expires = null;
+    $this->challenges = array();
 
     $sign = $this->connector->signRequestKid('', $this->connector->accountURL, $this->authorizationURL);
     $post = $this->connector->post($this->authorizationURL, $sign);
-    if ($post['status'] === 200) {
+    if (isset($post['status']) && 200 === (int) $post['status'] && isset($post['body']['identifier'], $post['body']['status'], $post['body']['expires'], $post['body']['challenges'])) {
       $this->identifier = $post['body']['identifier'];
       $this->status = $post['body']['status'];
       $this->expires = $post['body']['expires'];
       $this->challenges = $post['body']['challenges'];
     } else {
-      if ($this->log instanceof \Psr\Log\LoggerInterface) {
-        $this->log->info('Cannot find authorization \'' . $authorizationURL . '\'.');
-      } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Cannot find authorization \'' . $authorizationURL . '\'.', 'function LEAuthorization __construct');
+      if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Cannot find authorization \'' . $authorizationURL . '\'.', 'function LEAuthorization __construct');
+      throw LEAuthorizationException::AuthorizationRequestException($authorizationURL);
     }
   }
 
@@ -90,9 +93,7 @@ class LEAuthorization
       $this->expires = $post['body']['expires'];
       $this->challenges = $post['body']['challenges'];
     } else {
-      if ($this->log instanceof \Psr\Log\LoggerInterface) {
-        $this->log->info('Cannot find authorization \'' . $this->authorizationURL . '\'.');
-      } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Cannot find authorization \'' . $this->authorizationURL . '\'.', 'function updateData');
+      if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Cannot find authorization \'' . $this->authorizationURL . '\'.', 'function updateData');
     }
   }
 

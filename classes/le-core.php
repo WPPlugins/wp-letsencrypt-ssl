@@ -278,8 +278,12 @@ class WPLE_Core {
                 $opts = get_option( 'wple_opts' );
                 $opts['challenge_files'] = array();
                 foreach ( $this->pendings as $chlng ) {
+                    $challenge_filename = sanitize_file_name( wp_basename( trim( $chlng['filename'] ) ) );
+                    if ( '' === $challenge_filename ) {
+                        continue;
+                    }
                     $opts['challenge_files'][] = array(
-                        'file'  => sanitize_text_field( trim( $chlng['filename'] ) ),
+                        'file'  => $challenge_filename,
                         'value' => sanitize_text_field( trim( $chlng['content'] ) ),
                     );
                 }
@@ -514,7 +518,7 @@ class WPLE_Core {
      *
      * @since 3.2.0
      * @param string $acmefile
-     * @return void
+     * @return string
      */
     private function wple_get_file_response( $acmefile ) {
         $args = array(
@@ -622,9 +626,7 @@ class WPLE_Core {
         $body .= '<p style="margin: 0 0 1rem;">' . esc_html__( 'Your SSL certificates have been generated successfully. Download the files below and install them in cPanel or share them with your hosting provider.', 'wp-letsencrypt-ssl' ) . '</p>';
         $body .= '<p style="margin: 0 0 1.5rem;">' . esc_html__( 'Certificate expiry date:', 'wp-letsencrypt-ssl' ) . ' <strong>' . esc_html( $opts['expiry'] ) . '</strong></p>';
         $body .= '<div style="margin-bottom: 1.5rem;">';
-        $body .= '<a href="' . admin_url( '/admin.php?page=wp_encryption&le=1', 'http' ) . '" style="background: #0073aa; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 4px; display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem;">' . esc_html__( 'Download Cert File', 'wp-letsencrypt-ssl' ) . '</a>';
-        $body .= '<a href="' . admin_url( '/admin.php?page=wp_encryption&le=2', 'http' ) . '" style="background: #0073aa; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 4px; display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem;">' . esc_html__( 'Download Key File', 'wp-letsencrypt-ssl' ) . '</a>';
-        $body .= '<a href="' . admin_url( '/admin.php?page=wp_encryption&le=3', 'http' ) . '" style="background: #0073aa; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 4px; display: inline-block; margin-bottom: 0.5rem;">' . esc_html__( 'Download CA File', 'wp-letsencrypt-ssl' ) . '</a>';
+        $body .= '<a href="' . admin_url( '/admin.php?page=wp_encryption_download', 'http' ) . '" style="background: #0073aa; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 4px; display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem;">' . esc_html__( 'Download Cert File', 'wp-letsencrypt-ssl' ) . '</a>';
         $body .= '</div>';
         $body .= '<p style="margin: 0 0 1rem;">' . esc_html__( 'Need help with installation?', 'wp-letsencrypt-ssl' ) . ' <a href="https://youtu.be/KQ2HYtplPEk" style="color: #0073aa; text-decoration: none;">' . esc_html__( 'Watch the tutorial', 'wp-letsencrypt-ssl' ) . '</a></p>';
         $body .= '<br /><hr style="border: none; border-top: 1px solid #e5e5e5; margin: 1.5rem 0;"><br />';

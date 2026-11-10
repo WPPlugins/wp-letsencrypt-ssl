@@ -37,7 +37,10 @@ class WPLE_Scanner
             exit('Unauthorized');
         }
 
-        $basedomain = esc_html(str_ireplace(array('http://', 'https://'), array('', ''), site_url()));
+        $basedomain = wp_parse_url(site_url(), PHP_URL_HOST);
+        if (!$basedomain) {
+            wp_die(esc_html__('Unable to determine the site hostname.', 'wp-letsencrypt-ssl'), 500);
+        }
 
         $client = WPLE_Trait::wple_verify_ssl($basedomain);
 

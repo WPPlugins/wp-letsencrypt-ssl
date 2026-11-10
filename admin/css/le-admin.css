@@ -794,9 +794,15 @@ ul.wple-progress li span {
 
 .wple-multisite {
   text-align: center;
-  font-size: 20px;
-  margin-bottom: 40px;
-  margin-top: -30px;
+  font-size: 16px;
+  margin-bottom: 20px;
+  background: #eaffea;
+  padding: 5px;
+  border: 1px solid #ceedce;
+  border-radius: 5px;
+  max-width: 1024px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 input.wple-domain-input {
@@ -3602,6 +3608,41 @@ button.wple-other-plugins-popup-close-btn:hover {
 
 div#wple-other-plugins-popup:not(.active) {
   display: none !important;
+}
+
+.upgrade-servertype {
+  text-decoration: none;
+  line-height: 20px;
+  color: #2188db;
+}
+
+.wple-subdomain-tip {
+  width: 580px;
+  max-width: 100%;
+  margin: 0 auto 20px;
+  background: rgba(228, 255, 219, 0.5803921569);
+  padding: 5px 10px;
+  border: 1px solid #7eff7e;
+  border-radius: 5px;
+  color: #008100;
+}
+
+.wple-subdomain-tip p {
+  font-size: 13px;
+}
+
+p.wple-scan-insecure-site {
+  font-size: 14px;
+  background: rgba(228, 255, 219, 0.5803921569);
+  padding: 10px;
+  border: 1px solid #7eff7e;
+  border-radius: 5px;
+  color: #008100;
+  font-style: normal;
+}
+
+p.wple-scan-insecure-site a {
+  color: #3858e9;
 }
 
 @media (max-width: 991px) {

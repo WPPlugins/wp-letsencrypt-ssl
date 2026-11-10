@@ -76,9 +76,32 @@ class WPLE_ForceSSL
 
     public function wple_ssl_redirect()
     {
-        if (!is_ssl()) {
-            $redirect_url = esc_url_raw("https://" . sanitize_text_field($_SERVER['HTTP_HOST']) . sanitize_text_field($_SERVER['REQUEST_URI']));
-            wp_redirect($redirect_url, 301);
+        $is_https = is_ssl();
+
+        // TLS may be terminated by Cloudflare, an AWS ALB, or Nginx before PHP.
+        if (!$is_https && isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+            $forwarded_proto = strtolower(trim(explode(',', wp_unslash($_SERVER['HTTP_X_FORWARDED_PROTO']))[0]));
+            $is_https = ('https' === $forwarded_proto);
+        }
+
+        if (!$is_https && isset($_SERVER['HTTP_CF_VISITOR'])) {
+            $cloudflare_visitor = json_decode(wp_unslash($_SERVER['HTTP_CF_VISITOR']), true);
+            $is_https = is_array($cloudflare_visitor) && isset($cloudflare_visitor['scheme']) && 'https' === strtolower($cloudflare_visitor['scheme']);
+        }
+
+        if (!$is_https && isset($_SERVER['HTTP_X_FORWARDED_SSL'])) {
+            $is_https = 'on' === strtolower(trim(wp_unslash($_SERVER['HTTP_X_FORWARDED_SSL'])));
+        }
+
+        if (!$is_https) {
+            $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '/';
+            $request_parts = wp_parse_url($request_uri);
+            $request_path = isset($request_parts['path']) ? $request_parts['path'] : '/';
+            $request_path = '/' . ltrim($request_path, '/');
+            $request_query = isset($request_parts['query']) ? '?' . $request_parts['query'] : '';
+            $redirect_url = set_url_scheme(home_url($request_path . $request_query), 'https');
+
+            wp_safe_redirect(esc_url_raw($redirect_url), 301);
             exit;
         }
     }

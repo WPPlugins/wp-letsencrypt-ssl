@@ -383,8 +383,8 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
          */
         public function wple_faq_page() {
             $page = '<h2>' . esc_html__( 'FREQUENTLY ASKED QUESTIONS', 'wp-letsencrypt-ssl' ) . '</h2>
-    <h4>' . esc_html( 'Why choose WP Encryption Pro over other SSL providers?', 'wp-letsencrypt-ssl' ) . '</h4>
-      <p>' . esc_html( 'Our support staff is consisted of top notch developers and WordPress experts who can help with SSL implementation for any customized server environments. We have helped with SSL setup for 500+ complex Apache, Nginx, Bitnami, Lightsail, Reverse proxy servers.', 'wp-letsencrypt-ssl' ) . '</p>
+    <h4>' . esc_html( 'Why choose WP Encryption Pro over other SSL providers?' ) . '</h4>
+      <p>' . esc_html( 'Our support staff is consisted of top notch developers and WordPress experts who can help with SSL implementation for any customized server environments. We have helped with SSL setup for 500+ complex Apache, Nginx, Bitnami, Lightsail, Reverse proxy servers.' ) . '</p>
     <hr>
     <h4>' . esc_html__( 'Should I configure anything after upgrading to PRO?', 'wp-letsencrypt-ssl' ) . '</h4>
       <p>' . esc_html__( 'If you have already installed SSL on your cPanel/server, auto renewal of SSL will start working in background after upgrading and activating your PRO license. If you have not yet installed SSL on your cPanel/server, please click on STEP 1 in progress bar and run the SSL install form once by entering your email and clicking on Generate SSL button, this will automate the SSL installation as well as the automatic renewal in background.', 'wp-letsencrypt-ssl' ) . '</p>
@@ -454,7 +454,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
          * Download SSL Certs
          *
          * @since 5.1.0
-         * @return HTML
+         * @return string
          */
         public function wple_download_page() {
             $cert = WPLE_Trait::wple_cert_directory() . 'certificate.crt';
@@ -1313,7 +1313,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
         /**
          * Security page
          *
-         * @return html
+         * @return string
          */
         public function wple_security_page() {
             $pluginmode = 'FREE';
@@ -1668,7 +1668,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
             //remove of disabled settings
             $prevopts = ( get_option( 'wple_security_settings' ) ? get_option( 'wple_security_settings' ) : array() );
             if ( in_array( 'disallow_file_edit', $prevopts ) && !in_array( 'disallow_file_edit', $save ) ) {
-                $security_class->wple_disallow_file_edit( 'false' );
+                $security_class->wple_disallow_file_edit( false );
             }
             if ( in_array( 'anyone_can_register', $prevopts ) && !in_array( 'anyone_can_register', $save ) ) {
                 $security_class->wple_anyone_can_register( true );
@@ -1723,6 +1723,11 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
             echo "<script>\r\n        window.location.href = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=admin&utm_campaign=wpencryption#pricing';\r\n        </script>";
         }
 
+        /**
+         * Only used in setup wizard
+         *
+         * @return void
+         */
         public function wple_upgrade_promo_block( &$html ) {
             $upgradeurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=upgrade&utm_campaign=wpencryption';
             ///$upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd&billing_cycle_selector=responsive_list');
@@ -1758,9 +1763,20 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
                     }
                 }
             }
-            $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <b>' . esc_html( $servertype ) . '</b>! Avoid manual SSL renewals every 90 days - Enjoy automatic renewal with PRO version.</strong>';
-            ///$compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption#pricing';
-            $compareurl = admin_url( '/admin.php?page=wp_encryption&comparison=1' );
+            $serverurl = '#';
+            $serverhost = wp_parse_url( site_url(), PHP_URL_HOST );
+            $serverports = array(
+                'CPANEL'      => 2083,
+                'PLESK'       => 8443,
+                'DIRECTADMIN' => 2222,
+            );
+            if ( isset( $serverports[strtoupper( $servertype )] ) && $serverhost ) {
+                $serverurl = 'https://' . $serverhost . ':' . $serverports[strtoupper( $servertype )];
+            }
+            $servericon = ( in_array( strtoupper( $servertype ), array('CPANEL', 'PLESK', 'DIRECTADMIN'), true ) ? ' <span class="dashicons dashicons-external"></span>' : '' );
+            $html .= '<strong style="display: block; text-align: center; color: #666;">Woot Woot! You have <a href="' . esc_url( $serverurl ) . '" target="_blank" class="upgrade-servertype">' . esc_html( $servertype ) . $servericon . '</a> — Eliminate manual SSL renewals every 90 days and switch to automatic renewal with PRO.</strong>';
+            $compareurl = 'https://wpencryption.com/?utm_source=wordpress&utm_medium=comparison&utm_campaign=wpencryption#pricing';
+            ///$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
             if ( $nopricing ) {
                 ///$compareurl = admin_url('/admin.php?page=wp_encryption&comparison=1');
                 //$upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=11394&plan_name=pro&billing_cycle=annual&pricing_id=11717&currency=usd');

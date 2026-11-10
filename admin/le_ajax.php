@@ -32,7 +32,7 @@ class WPLE_Ajax {
      */
     public function wple_ajx_verify_http() {
         if ( isset( $_POST['nc'] ) ) {
-            if ( !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nc'] ) ), 'verifyhttprecords' ) ) {
+            if ( !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nc'] ) ), 'verifyhttprecords' ) || !current_user_can( 'manage_options' ) ) {
                 exit( 'Unauthorized' );
             }
             $domain = str_ireplace( array('https://', 'http://'), '', site_url() );
@@ -185,8 +185,11 @@ class WPLE_Ajax {
             if ( !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nc'] ) ), 'verifydnsrecords' ) ) {
                 exit( 'Unauthorized' );
             }
+            if ( !current_user_can( 'manage_options' ) ) {
+                exit( 'Unauthorized' );
+            }
             $toVerify = get_option( 'wple_opts' );
-            if ( array_key_exists( 'dns_challenges', $toVerify ) && !empty( $toVerify['dns_challenges'] ) ) {
+            if ( is_array( $toVerify ) && array_key_exists( 'dns_challenges', $toVerify ) && !empty( $toVerify['dns_challenges'] ) ) {
                 $toVerify = $dnspendings = $toVerify['dns_challenges'];
                 //array
                 foreach ( $toVerify as $index => $item ) {
@@ -231,16 +234,14 @@ class WPLE_Ajax {
                     exit;
                 }
             } else {
-                if ( empty( $toVerify['dns_challenges'] ) ) {
-                    WPLE_Trait::wple_logger(
-                        "Local check - DNS challenges empty\n",
-                        'success',
-                        'a',
-                        false
-                    );
-                    echo 1;
-                    exit;
-                }
+                WPLE_Trait::wple_logger(
+                    "Local check - DNS challenges empty\n",
+                    'success',
+                    'a',
+                    false
+                );
+                echo 1;
+                exit;
             }
         }
         WPLE_Trait::wple_send_log_data();

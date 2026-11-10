@@ -71,19 +71,22 @@ class WPLE_DeepScanner {
       <td colspan="3" class="wple-scan-head">Analyzed Page URL: ' . esc_url( $research['webpage'] ) . ' (ID=' . (int) $ID . ')</td>      
       </tr>';
             $issue_found = false;
-            foreach ( $research['mx_resources'] as $key => $data ) {
+            foreach ( $research['mx_resources'] as $mkey => $data ) {
                 if ( empty( $data ) || count( $data ) == 1 && false !== stripos( $data[0], '/svg' ) ) {
                     continue;
                 }
-                if ( $key == 'secure_css' || $key == 'secure_js' ) {
+                if ( $mkey == 'secure_css' || $mkey == 'secure_js' ) {
                     //insecure items within secure files
                     $issue_found = true;
-                    foreach ( $data as $key => $files_w_issue ) {
+                    foreach ( $data as $skey => $files_w_issue ) {
                         $table .= '<tr>
           <td class="issue_type">' . esc_html__( 'Insecure links within css/js files', 'wp-letsencrypt-ssl' ) . '</td>';
                         $rcount = 1;
                         foreach ( $files_w_issue['issues'] as $key => $items ) {
-                            $table .= '<td>http://' . implode( "<br>http://", $items ) . '</td>';
+                            $escaped_items = array_map( function ( $item ) {
+                                return esc_html( 'http://' . (string) $item );
+                            }, $items );
+                            $table .= '<td>' . implode( '<br>', $escaped_items ) . '</td>';
                             $rcount++;
                         }
                         $table .= '<td class="wple-tooltip" data-tippy="Find & fix these insecure urls via Appearance ~ Theme Editor">' . esc_url( $files_w_issue['resource'] ) . '</td>';
@@ -170,9 +173,9 @@ class WPLE_DeepScanner {
 
     private function locate_insecure_items_in_posts( $results ) {
         $url_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?)(?:[\'|\\"])';
-        $image_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?[.jpg|.gif|.jpeg|.png|.svg])(?:((\\?.*[\'|"])|[\'|"]))';
-        $script_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?[.js])(?:((\\?.*[\'|\\"])|[\'|\\"]))';
-        $style_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?[.css])(?:((\\?.*[\'|\\"])|[\'|\\"]))';
+        $image_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?\\.(?:jpe?g|gif|png|svg))(?:(\\?.*[\'|"])|[\'|"])';
+        $script_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?\\.js)(?:(\\?.*[\'|\\"])|[\'|\\"])';
+        $style_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?\\.css)(?:(\\?.*[\'|\\"])|[\'|\\"])';
         $patterns = array(
             'inline_css' => '/url\\([\'"]?\\K(http:\\/\\/)()' . $image_pattern . '/i',
             'link'       => '/<link[^>].*?href=[\'"]\\K(http:\\/\\/)()' . $style_pattern . '/i',
@@ -298,7 +301,7 @@ class WPLE_DeepScanner {
 
     private function find_inline_insecure_items( $pid, $link, $webpage ) {
         $url_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?)(?:[\'|\\"])';
-        $image_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?[.jpg|.gif|.jpeg|.png|.svg])(?:((\\?.*[\'|"])|[\'|"]))';
+        $image_pattern = '([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-]?\\.(?:jpe?g|gif|png|svg))(?:(\\?.*[\'|"])|[\'|"])';
         $patterns = array('/url\\([\'"]?\\K(http:\\/\\/)' . $image_pattern . '/i', '/<(?:iframe)[^>].*?src=[\'"]\\K(http:\\/\\/)' . $url_pattern . '/i', '/<form[^>]*?action=[\'"]\\K(http:\\/\\/)' . $url_pattern . '/i');
         $type = 'inline_style';
         $count = 0;
@@ -327,6 +330,9 @@ class WPLE_DeepScanner {
     private function find_widgets_insecure_items() {
         $widget_areas = wp_get_sidebars_widgets();
         foreach ( $widget_areas as $widgets ) {
+            if ( !is_array( $widgets ) ) {
+                continue;
+            }
             foreach ( $widgets as $widget_title ) {
                 $widget_data = $this->get_widget_data( $widget_title );
                 if ( $widget_data ) {

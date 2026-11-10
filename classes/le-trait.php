@@ -29,10 +29,60 @@ if ( class_exists( 'WPLE_Trait' ) ) {
 }
 class WPLE_Trait {
     /**
+     * Ensure a site-specific encryption key exists in wp-config.php.
+     *
+     * @return bool
+     */
+    public static function wple_define_wpen_key() {
+        if ( defined( 'WPEN_KEY' ) && strlen( (string) WPEN_KEY ) >= 32 ) {
+            return true;
+        }
+        $config_files = array(ABSPATH . 'wp-config.php', dirname( ABSPATH ) . '/wp-config.php');
+        $config_files = array_unique( $config_files );
+        $key = wp_generate_password( 64, true, true );
+        $key = preg_replace( '/[^A-Za-z0-9!@#$%^&*()_+=\\[\\]{}<>~-]/', '', $key );
+        if ( strlen( $key ) < 32 ) {
+            return false;
+        }
+        foreach ( $config_files as $config_file ) {
+            if ( !is_file( $config_file ) || !is_readable( $config_file ) ) {
+                continue;
+            }
+            $config = file_get_contents( $config_file );
+            if ( false === $config ) {
+                continue;
+            }
+            if ( preg_match( '/define\\s*\\(\\s*[\'\\"]WPEN_KEY[\'\\"]\\s*,/i', $config ) ) {
+                return false;
+            }
+            $definition = "\n/* WP Encryption credential encryption key. */\ndefine( 'WPEN_KEY', '" . addcslashes( $key, "\\'" ) . "' );\n";
+            $marker = "/* That's all, stop editing! Happy blogging. */";
+            if ( false !== strpos( $config, $marker ) ) {
+                $config = str_replace( $marker, $definition . "\n" . $marker, $config );
+            } elseif ( false !== strrpos( $config, '?>' ) ) {
+                $closing_tag = strrpos( $config, '?>' );
+                $config = substr( $config, 0, $closing_tag ) . $definition . substr( $config, $closing_tag );
+            } else {
+                $config .= $definition;
+            }
+            $temporary_file = tempnam( dirname( $config_file ), 'wple-config-' );
+            if ( false === $temporary_file || false === file_put_contents( $temporary_file, $config, LOCK_EX ) || !rename( $temporary_file, $config_file ) ) {
+                if ( false !== $temporary_file && is_file( $temporary_file ) ) {
+                    unlink( $temporary_file );
+                }
+                return false;
+            }
+            define( 'WPEN_KEY', $key );
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Progress & error indicator
      *
      * @since 4.4.0 
-     * @return void
+     * @return string
      */
     public static function wple_progress_bar( $yellow = 0 ) {
         $stage1 = $stage2 = $stage3 = $stage4 = '';
@@ -247,7 +297,7 @@ class WPLE_Trait {
      * @since 5.2.4
      * @param string $translated
      * @param string $additional Additional allowed html tags
-     * @return void
+     * @return string
      */
     public static function wple_kses( $translated, $additional = '' ) {
         $allowed = array(
@@ -315,7 +365,7 @@ class WPLE_Trait {
      * Force HTTPS
      *
      * @param boolean $spmode
-     * @return void
+     * @return string
      */
     public static function compose_htaccess_rules( $spmode = false ) {
         $rule = "\n" . "# BEGIN WP_Encryption_Force_SSL\n";
@@ -374,16 +424,20 @@ class WPLE_Trait {
      * Get root domain without http:// https://
      *
      * @since 5.3.5
+     * @param bool $removesubdir Whether to remove the WordPress installation path.
      * @return string
      */
     public static function get_root_domain( $removesubdir = true ) {
-        $currentdomain = esc_html( str_ireplace( array('http://', 'https://'), array('', ''), site_url() ) );
-        if ( $removesubdir ) {
-            $slashpos = stripos( $currentdomain, '/' );
-            if ( false !== $slashpos ) {
-                //subdir installation
-                $currentdomain = substr( $currentdomain, 0, $slashpos );
-            }
+        $site_url = wp_parse_url( site_url() );
+        if ( false === $site_url || empty( $site_url['host'] ) ) {
+            return '';
+        }
+        $currentdomain = $site_url['host'];
+        // if (isset($site_url['port'])) {
+        //     $currentdomain .= ':' . $site_url['port'];
+        // }
+        if ( !$removesubdir && !empty( $site_url['path'] ) ) {
+            $currentdomain .= '/' . ltrim( $site_url['path'], '/' );
         }
         return $currentdomain;
     }
@@ -392,15 +446,15 @@ class WPLE_Trait {
         $html .= '<span>
         <ul class="step3-download">
           <li class="le-dwnld">Certificate.crt <span class="copy-dwnld-icons">
-          <span class="dashicons dashicons-admin-page copycert" data-type="cert" title="Copy Certificate"></span><a href="?page=wp_encryption&le=1" title="download certificate"><span class="dashicons dashicons-download"></span></a>
+          <span class="dashicons dashicons-admin-page copycert" data-type="cert" title="Copy Certificate"></span><a href="' . esc_url( wp_nonce_url( admin_url( 'admin.php?page=wp_encryption&le=1' ), 'wple_download_file' ) ) . '" title="download certificate"><span class="dashicons dashicons-download"></span></a>
           </span>
           </li>
           <li class="le-dwnld">Private.pem <span class="copy-dwnld-icons">
-          <span class="dashicons dashicons-admin-page copycert" data-type="key" title="Copy Key"></span><a href="?page=wp_encryption&le=2" title="download key"><span class="dashicons dashicons-download"></span></a>
+          <span class="dashicons dashicons-admin-page copycert" data-type="key" title="Copy Key"></span><a href="' . esc_url( wp_nonce_url( admin_url( 'admin.php?page=wp_encryption&le=2' ), 'wple_download_file' ) ) . '" title="download key"><span class="dashicons dashicons-download"></span></a>
           </span>
           </li>
           <li class="le-dwnld">CABundle.crt <span class="copy-dwnld-icons">
-          <span class="dashicons dashicons-admin-page copycert" data-type="cabundle" title="Copy Intermediate Certificate"></span><a href="?page=wp_encryption&le=3" title="download intermediate cert"><span class="dashicons dashicons-download"></span></a>
+          <span class="dashicons dashicons-admin-page copycert" data-type="cabundle" title="Copy Intermediate Certificate"></span><a href="' . esc_url( wp_nonce_url( admin_url( 'admin.php?page=wp_encryption&le=3' ), 'wple_download_file' ) ) . '" title="download intermediate cert"><span class="dashicons dashicons-download"></span></a>
           </span>
           </li>
         </ul>
@@ -415,8 +469,7 @@ class WPLE_Trait {
      * Compose Security Headers
      *
      * @since 5.5.0
-     * @param boolean $spmode
-     * @return void
+     * @return string
      */
     public static function compose_htaccess_security_rules() {
         $xxss = get_option( 'wple_xxss' );
@@ -531,58 +584,44 @@ class WPLE_Trait {
         update_option( 'wple_panels_checked', true );
         //7.8.7.2
         $host = SELF::get_root_domain( true );
-        $cpURLs = array('https://' . $host . ':2083', 'http://' . $host . ':2082');
-        foreach ( $cpURLs as $cpURL ) {
-            $response = wp_remote_get( $cpURL, [
-                'headers'   => [
-                    'Connection' => 'close',
-                ],
-                'sslverify' => false,
-                'timeout'   => 5,
-            ] );
-            if ( !is_wp_error( $response ) ) {
-                $resCode = wp_remote_retrieve_response_code( $response );
-                if ( $resCode === 200 && false !== stripos( wp_remote_retrieve_body( $response ), 'cpanel' ) ) {
-                    //detected
-                    update_option( 'wple_have_cpanel', 1 );
-                    return;
-                }
-            }
+        // Reset the cached result so a later check can correct an earlier detection.
+        $panel_options = array(
+            'wple_have_cpanel'      => 0,
+            'wple_have_plesk'       => 0,
+            'wple_have_directadmin' => 0,
+            'wple_have_siteground'  => 0,
+        );
+        foreach ( $panel_options as $option => $value ) {
+            update_option( $option, $value );
         }
-        //plesk detect
-        $cpURLs = array('https://' . $host . ':8443', 'http://' . $host . ':8880');
-        foreach ( $cpURLs as $cpURL ) {
-            $response = wp_remote_get( $cpURL, [
-                'headers'   => [
-                    'Connection' => 'close',
-                ],
-                'sslverify' => false,
-                'timeout'   => 5,
-            ] );
-            if ( !is_wp_error( $response ) ) {
-                $resCode = wp_remote_retrieve_response_code( $response );
-                if ( $resCode === 200 ) {
-                    //detected
-                    update_option( 'wple_have_plesk', 1 );
-                    return;
+        $panels = array(array(
+            'option' => 'wple_have_cpanel',
+            'marker' => 'cpanel',
+            'urls'   => array('https://' . $host . ':2083', 'http://' . $host . ':2082'),
+        ), array(
+            'option' => 'wple_have_plesk',
+            'marker' => 'plesk',
+            'urls'   => array('https://' . $host . ':8443', 'http://' . $host . ':8880'),
+        ), array(
+            'option' => 'wple_have_directadmin',
+            'marker' => 'directadmin',
+            'urls'   => array('https://' . $host . ':2222', 'http://' . $host . ':2222'),
+        ));
+        $request_args = array(
+            'headers'   => array(
+                'Connection' => 'close',
+            ),
+            'sslverify' => false,
+            'timeout'   => 5,
+        );
+        foreach ( $panels as $panel ) {
+            foreach ( $panel['urls'] as $url ) {
+                $response = wp_remote_get( $url, $request_args );
+                if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+                    continue;
                 }
-            }
-        }
-        //directadmin detect
-        $cpURLs = array('https://' . $host . ':2222', 'http://' . $host . ':2222');
-        foreach ( $cpURLs as $cpURL ) {
-            $response = wp_remote_get( $cpURL, [
-                'headers'   => [
-                    'Connection' => 'close',
-                ],
-                'sslverify' => false,
-                'timeout'   => 5,
-            ] );
-            if ( !is_wp_error( $response ) ) {
-                $resCode = wp_remote_retrieve_response_code( $response );
-                if ( $resCode === 200 ) {
-                    //detected
-                    update_option( 'wple_have_directadmin', 1 );
+                if ( false !== stripos( wp_remote_retrieve_body( $response ), $panel['marker'] ) ) {
+                    update_option( $panel['option'], 1 );
                     return;
                 }
             }
@@ -652,6 +691,7 @@ class WPLE_Trait {
         <span class="wple-grade-' . esc_attr( $grade ) . '">' . esc_html( $grade ) . '<small>GRADE</small></span>
       </div>
       <p class="wple-ssl-invalid">Your site do not have a valid SSL certificate installed!.</p><br>';
+            $html .= '<p class="wple-scan-insecure-site">Your site is displaying an insecure connection, which may be costing you visitors. For a quick fix, upgrade to the <a href="' . admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd&billing_cycle_selector=responsive_list' ) . '" target="_blank">PRO</a> version and run the WP Encryption SSL installation form once to restore HTTPS for your site quickly.</p>';
             $html .= '<a href="https://www.ssllabs.com/ssltest/analyze.html?d=' . esc_attr( SELF::get_root_domain() ) . '" target="_blank" class="ssllabslink" rel="nofollow noopener">Full details&gt;&gt;</a><br>';
             $html .= '</div>';
             $html .= '<a href="' . wp_nonce_url( admin_url( 'admin.php?page=wp_encryption_ssl_health' ), 'wple_ssl', 'wple_ssl_check' ) . '" class="wple-sslcheck"><span class="dashicons dashicons-image-rotate"></span> Start Fresh Scan</a>';
@@ -677,7 +717,7 @@ class WPLE_Trait {
         update_option( 'wple_sectigo', $isSectigo );
         $achieveAGrade = '';
         if ( $grade != 'A' && $grade != 'A+' ) {
-            $achieveAGrade = '<span style="text-align: center; display: block; background: #eee; padding: 5px;">Achieve <b>A/A+</b> Grade with <a href="https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=scoregrade&utm_campaign=wpencryption#pricing" target="_blank">PRO</a> version</span><br />';
+            $achieveAGrade = '<span style="text-align: center; display: block; background: #eee; padding: 5px;">Achieve <b>A/A+</b> Grade with <a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=scoregrade&utm_campaign=wpencryption#pricing" target="_blank">PRO</a> version</span><br />';
         }
         $html = '<div class="wple-active-ssl">
     <p>Details of <b>ACTIVE</b> SSL certificate installed & running on your site.</p>
@@ -703,7 +743,7 @@ class WPLE_Trait {
           <div class="progress--circle progress--' . esc_attr( $daysleft ) . '">
             <div class="progress__number"><strong>' . esc_html( $daysleft ) . '</strong><br><small style="color:#777;">' . esc_html__( 'Days Left', 'wp-letsencrypt-ssl' ) . '</small></div>
           </div>
-          <small>Visitors may see "<b>Not Secure</b>" warning if the SSL is not renewed in time. Switch to <a href="https://wpencryption.com/pricing/?utm_source=wordpress&utm_medium=scorerenew&utm_campaign=wpencryption#pricing" target="_blank">PRO</a> version for automatic SSL renewal and complete peace of mind.</small>
+          <small>Visitors may see "<b>Not Secure</b>" warning if the SSL is not renewed in time. Switch to <a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=scorerenew&utm_campaign=wpencryption#pricing" target="_blank">PRO</a> version for automatic SSL renewal and complete peace of mind.</small>
         </div>';
         $html .= '<a href="https://www.ssllabs.com/ssltest/analyze.html?d=' . esc_attr( SELF::get_root_domain() ) . '" target="_blank" class="ssllabslink" rel="nofollow noopener">Full details&gt;&gt;</a><br>';
         if ( !wp_next_scheduled( 'wple_ssl_expiry_update' ) ) {
@@ -779,7 +819,7 @@ class WPLE_Trait {
      * Check out our plugins
      *
      * @since 5.8.5
-     * @return html
+     * @return string
      */
     public static function wple_other_plugins( $sslhealthpage = false ) {
         //disabled since 7.7.7

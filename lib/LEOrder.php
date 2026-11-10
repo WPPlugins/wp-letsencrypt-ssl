@@ -124,9 +124,7 @@ class LEOrder
                         foreach ($this->certificateKeys as $file) {
                             if (is_file($file)) rename($file, $file . '.old'); #check
                         }
-                        if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                            $this->log->info('Domains do not match order data. Renaming current files and creating new order.');
-                        } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Domains do not match order data. Renaming current files and creating new order.', 'function LEOrder __construct');
+                        if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Domains do not match order data. Renaming current files and creating new order.', 'function LEOrder __construct');
                         $this->createOrder($domains, $notBefore, $notAfter, $keyType);
                     } else {
                         $this->status = $post['body']['status'];
@@ -144,9 +142,7 @@ class LEOrder
                         if (is_file($file) && stripos($file, 'certificate.crt') === false && stripos($file, 'private.pem') === false) unlink($file);
                     }
 
-                    if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                        $this->log->info('Order data for \'' . $this->basename . '\' invalid. Deleting order data and creating new order.');
-                    } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order data for \'' . $this->basename . '\' invalid. Deleting order data and creating new order.' . $whyorderinvalid, 'function LEOrder __construct');
+                    if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order data for \'' . $this->basename . '\' invalid. Deleting order data and creating new order.' . $whyorderinvalid, 'function LEOrder __construct');
                     $this->createOrder($domains, $notBefore, $notAfter);
                 }
             } else {
@@ -157,16 +153,12 @@ class LEOrder
                 }
 
 
-                if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                    $this->log->info('Order data for \'' . $this->basename . '\' invalid. Deleting order data and creating new order.');
-                } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order data for \'' . $this->basename . '\' invalid. Deleting order data and creating new order.' . $whyorderinvalid, 'function LEOrder __construct');
+                if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order data for \'' . $this->basename . '\' invalid. Deleting order data and creating new order.' . $whyorderinvalid, 'function LEOrder __construct');
 
                 $this->createOrder($domains, $notBefore, $notAfter);
             }
         } else {
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('No order found for \'' . $this->basename . '\'. Creating new order.');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('No order found for \'' . $this->basename . '\'. Creating new order.', 'function LEOrder __construct');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('No order found for \'' . $this->basename . '\'. Creating new order.', 'function LEOrder __construct');
             $this->createOrder($domains, $notBefore, $notAfter);
         }
     }
@@ -209,9 +201,7 @@ class LEOrder
                 if (array_key_exists('certificate', $post['body'])) $this->certificateURL = $post['body']['certificate'];
                 $this->updateAuthorizations();
 
-                if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                    $this->log->info('Created order for \'' . $this->basename . '\'.');
-                } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Created order for \'' . $this->basename . '\'.', 'function createOrder (function LEOrder __construct)');
+                if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Created order for \'' . $this->basename . '\'.', 'function createOrder (function LEOrder __construct)');
             } else {
                 throw LEOrderException::CreateFailedException('New-order returned invalid response.');
             }
@@ -236,9 +226,7 @@ class LEOrder
             if (array_key_exists('certificate', $post['body'])) $this->certificateURL = $post['body']['certificate'];
             $this->updateAuthorizations();
         } else {
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Cannot update data for order \'' . $this->basename . '\'.');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Cannot update data for order \'' . $this->basename . '\'.', 'function updateOrderData');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Cannot update data for order \'' . $this->basename . '\'.', 'function updateOrderData');
         }
     }
 
@@ -250,8 +238,13 @@ class LEOrder
         $this->authorizations = array();
         foreach ($this->authorizationURLs as $authURL) {
             if (filter_var($authURL, FILTER_VALIDATE_URL)) {
-                $auth = new LEAuthorization($this->connector, $this->log, $authURL);
-                if ($auth != false) $this->authorizations[] = $auth;
+                try {
+                    $this->authorizations[] = new LEAuthorization($this->connector, $this->log, $authURL);
+                } catch (LEAuthorizationException $e) {
+                    if ($this->log >= LEClient::LOG_STATUS) {
+                        LEFunctions::log($e->getMessage(), 'function updateAuthorizations');
+                    }
+                }
             }
         }
     }
@@ -357,9 +350,7 @@ class LEOrder
                                         update_option('wple_http_valid', 1); //custom flag by WPLE
 
                                         if ($localcheck) {
-                                            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                                                $this->log->info('HTTP challenge for \'' . $identifier . '\' valid.');
-                                            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('HTTP challenge for \'' . $identifier . '\' valid.', 'function verifyPendingOrderAuthorization');
+                                            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('HTTP challenge for \'' . $identifier . '\' valid.', 'function verifyPendingOrderAuthorization');
                                         }
                                         while ($auth->status == 'pending') {
                                             sleep(1);
@@ -368,9 +359,7 @@ class LEOrder
                                         return true;
                                     }
                                 } else {
-                                    if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                                        $this->log->info('HTTP challenge for \'' . $identifier . '\' tested locally, found invalid.');
-                                    } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('HTTP challenge for \'' . $identifier . '\' tested locally, found invalid.', 'function verifyPendingOrderAuthorization');
+                                    if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('HTTP challenge for \'' . $identifier . '\' tested locally, found invalid.', 'function verifyPendingOrderAuthorization');
                                 }
                                 break;
                             case LEOrder::CHALLENGE_TYPE_DNS:
@@ -381,9 +370,7 @@ class LEOrder
                                     $post = $this->connector->post($challenge['url'], $sign);
                                     if ($post['status'] === 200) {
                                         if ($localcheck) {
-                                            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                                                $this->log->info('DNS challenge for \'' . $identifier . '\' valid.');
-                                            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('DNS challenge for \'' . $identifier . '\' valid.', 'function verifyPendingOrderAuthorization');
+                                            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('DNS challenge for \'' . $identifier . '\' valid.', 'function verifyPendingOrderAuthorization');
                                         }
                                         while ($auth->status == 'pending') {
                                             sleep(1);
@@ -392,9 +379,7 @@ class LEOrder
                                         return true;
                                     }
                                 } else {
-                                    if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                                        $this->log->info('DNS challenge for \'' . $identifier . '\' tested locally, found invalid.');
-                                    } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('DNS challenge for \'' . $identifier . '\' tested locally, found invalid.', 'function verifyPendingOrderAuthorization');
+                                    if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('DNS challenge for \'' . $identifier . '\' tested locally, found invalid.', 'function verifyPendingOrderAuthorization');
                                 }
                                 break;
                         }
@@ -419,17 +404,13 @@ class LEOrder
                 $sign = $this->connector->signRequestKid(array('status' => 'deactivated'), $this->connector->accountURL, $auth->authorizationURL);
                 $post = $this->connector->post($auth->authorizationURL, $sign);
                 if ($post['status'] === 200) {
-                    if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                        $this->log->info('Authorization for \'' . $identifier . '\' deactivated.');
-                    } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Authorization for \'' . $identifier . '\' deactivated.', 'function deactivateOrderAuthorization');
+                    if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Authorization for \'' . $identifier . '\' deactivated.', 'function deactivateOrderAuthorization');
                     $this->updateAuthorizations();
                     return true;
                 }
             }
         }
-        if ($this->log instanceof \Psr\Log\LoggerInterface) {
-            $this->log->info('No authorization found for \'' . $identifier . '\', cannot deactivate.');
-        } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('No authorization found for \'' . $identifier . '\', cannot deactivate.', 'function deactivateOrderAuthorization');
+        if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('No authorization found for \'' . $identifier . '\', cannot deactivate.', 'function deactivateOrderAuthorization');
         return false;
     }
 
@@ -513,20 +494,14 @@ class LEOrder
                     $this->finalizeURL = $post['body']['finalize'];
                     if (array_key_exists('certificate', $post['body'])) $this->certificateURL = $post['body']['certificate'];
                     $this->updateAuthorizations();
-                    if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                        $this->log->info('Order for \'' . $this->basename . '\' finalized.');
-                    } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order for \'' . $this->basename . '\' finalized.', 'function finalizeOrder');
+                    if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order for \'' . $this->basename . '\' finalized.', 'function finalizeOrder');
                     return true;
                 }
             } else {
-                if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                    $this->log->info('Not all authorizations are valid for \'' . $this->basename . '\'. Cannot finalize order.');
-                } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Not all authorizations are valid for \'' . $this->basename . '\'. Cannot finalize order.', 'function finalizeOrder');
+                if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Not all authorizations are valid for \'' . $this->basename . '\'. Cannot finalize order.', 'function finalizeOrder');
             }
         } else {
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Order status for \'' . $this->basename . '\' is \'' . $this->status . '\'. Cannot finalize order.');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order status for \'' . $this->basename . '\' is \'' . $this->status . '\'. Cannot finalize order.', 'function finalizeOrder');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order status for \'' . $this->basename . '\' is \'' . $this->status . '\'. Cannot finalize order.', 'function finalizeOrder');
         }
         return false;
     }
@@ -551,9 +526,7 @@ class LEOrder
     {
         $polling = 0;
         while ($this->status == 'processing' && $polling < 4) {
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Certificate for \'' . $this->basename . '\' being processed. Retrying in 5 seconds...');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for \'' . $this->basename . '\' being processed. Retrying in 5 seconds...', 'function getCertificate');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for \'' . $this->basename . '\' being processed. Retrying in 5 seconds...', 'function getCertificate');
             sleep(5);
             $this->updateOrderData();
             $polling++;
@@ -590,9 +563,7 @@ class LEOrder
                             }
                             if (false === $preferredChainFound) {
                                 $msg = "LE Client has been configured to prefer certificate chains with issuer '$preferredChain', but no chain from the CA matched this issuer. Using the default certificate chain instead.";
-                                if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                                    $this->log->warning($msg);
-                                } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log($msg, 'getCertificate');
+                                if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log($msg, 'getCertificate');
                             }
                         }
                     }
@@ -601,14 +572,10 @@ class LEOrder
 
                 return $this->saveCertificate($certificates);
             } else {
-                if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                    $this->log->info('Order for \'' . $this->basename . '\' not valid. Cannot find certificate URL.');
-                } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order for \'' . $this->basename . '\' not valid. Cannot find certificate URL.', 'function getCertificate');
+                if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order for \'' . $this->basename . '\' not valid. Cannot find certificate URL.', 'function getCertificate');
             }
         } else {
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Order for \'' . $this->basename . '\' not valid. Cannot retrieve certificate.');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order for \'' . $this->basename . '\' not valid. Cannot retrieve certificate.', 'function getCertificate');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order for \'' . $this->basename . '\' not valid. Cannot retrieve certificate.', 'function getCertificate');
         }
         return false;
     }
@@ -636,24 +603,16 @@ class LEOrder
                 $sign = $this->connector->signRequestJWK(array('certificate' => $certificate, 'reason' => $reason), $this->connector->revokeCert, $this->certificateKeys['private_key']);
                 $post = $this->connector->post($this->connector->revokeCert, $sign);
                 if ($post['status'] === 200) {
-                    if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                        $this->log->info('Certificate for order \'' . $this->basename . '\' revoked.');
-                    } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for order \'' . $this->basename . '\' revoked.', 'function revokeCertificate');
+                    if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for order \'' . $this->basename . '\' revoked.', 'function revokeCertificate');
                     return true;
                 } else {
-                    if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                        $this->log->info('Certificate for order \'' . $this->basename . '\' cannot be revoked.');
-                    } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for order \'' . $this->basename . '\' cannot be revoked.', 'function revokeCertificate');
+                    if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for order \'' . $this->basename . '\' cannot be revoked.', 'function revokeCertificate');
                 }
             } else {
-                if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                    $this->log->info('Certificate for order \'' . $this->basename . '\' not found. Cannot revoke certificate.');
-                } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for order \'' . $this->basename . '\' not found. Cannot revoke certificate.', 'function revokeCertificate');
+                if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for order \'' . $this->basename . '\' not found. Cannot revoke certificate.', 'function revokeCertificate');
             }
         } else {
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Order for \'' . $this->basename . '\' not valid. Cannot revoke certificate.');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order for \'' . $this->basename . '\' not valid. Cannot revoke certificate.', 'function revokeCertificate');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Order for \'' . $this->basename . '\' not valid. Cannot revoke certificate.', 'function revokeCertificate');
         }
         return false;
     }
@@ -687,9 +646,7 @@ class LEOrder
             }
             file_put_contents(trim($this->certificateKeys['fullchain_certificate']), $fullchain);
         }
-        if ($this->log instanceof \Psr\Log\LoggerInterface) {
-            $this->log->info('Certificate for \'' . $this->basename . '\' saved');
-        } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for \'' . $this->basename . '\' saved', 'function getCertificate');
+        if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Certificate for \'' . $this->basename . '\' saved', 'function getCertificate');
         return true;
     }
 
@@ -708,16 +665,12 @@ class LEOrder
                 }
                 return $certificates;
             } else {
-                if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                    $this->log->info('Received invalid certificate for \'' . $this->basename . '\'. Cannot save certificate.');
-                } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Received invalid certificate for \'' . $this->basename . '\'. Cannot save certificate.', 'function getCertificate');
+                if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Received invalid certificate for \'' . $this->basename . '\'. Cannot save certificate.', 'function getCertificate');
 
                 return false;
             }
         } else {
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Invalid response for certificate request for \'' . $this->basename . '\'. Cannot save certificate.');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Invalid response for certificate request for \'' . $this->basename . '\'. Cannot save certificate.', 'function getCertificate');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Invalid response for certificate request for \'' . $this->basename . '\'. Cannot save certificate.', 'function getCertificate');
 
             return false;
         }

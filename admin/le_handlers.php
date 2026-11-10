@@ -149,36 +149,42 @@ class WPLE_Handler {
      * @return void
      */
     public function wple_download_files() {
-        if ( isset( $_GET['le'] ) && current_user_can( 'manage_options' ) ) {
-            switch ( $_GET['le'] ) {
-                case '1':
-                    $file = uniqid() . '-cert.crt';
-                    file_put_contents( $file, file_get_contents( WPLE_Trait::wple_cert_directory() . 'certificate.crt' ) );
-                    break;
-                case '2':
-                    $file = uniqid() . '-key.pem';
-                    file_put_contents( $file, WPLE_Trait::wple_get_private_key() );
-                    break;
-                case '3':
-                    $file = uniqid() . '-cabundle.crt';
-                    // if (file_exists(ABSPATH . 'keys/cabundle.crt')) {
-                    $cabundlefile = file_get_contents( WPLE_Trait::wple_cert_directory() . 'fullchain.crt' );
-                    // } else {
-                    ///$cabundlefile = file_get_contents(WPLE_DIR . 'cabundle/ca.crt');
-                    //}
-                    file_put_contents( $file, $cabundlefile );
-                    break;
-            }
-            header( 'Content-Description: File Transfer' );
-            header( 'Content-Type: text/plain' );
-            header( 'Content-Length: ' . filesize( $file ) );
-            header( 'Content-Disposition: attachment; filename=' . basename( $file ) );
-            readfile( $file );
-            if ( file_exists( $file ) ) {
-                unlink( $file );
-            }
-            exit;
+        if ( !isset( $_GET['le'] ) ) {
+            return;
         }
+        if ( !current_user_can( 'manage_options' ) || !isset( $_GET['_wpnonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'wple_download_file' ) ) {
+            exit( 'Unauthorized request' );
+        }
+        switch ( $_GET['le'] ) {
+            case '1':
+                $file = uniqid() . '-cert.crt';
+                file_put_contents( $file, file_get_contents( WPLE_Trait::wple_cert_directory() . 'certificate.crt' ) );
+                break;
+            case '2':
+                $file = uniqid() . '-key.pem';
+                file_put_contents( $file, WPLE_Trait::wple_get_private_key() );
+                break;
+            case '3':
+                $file = uniqid() . '-cabundle.crt';
+                // if (file_exists(ABSPATH . 'keys/cabundle.crt')) {
+                $cabundlefile = file_get_contents( WPLE_Trait::wple_cert_directory() . 'fullchain.crt' );
+                // } else {
+                ///$cabundlefile = file_get_contents(WPLE_DIR . 'cabundle/ca.crt');
+                //}
+                file_put_contents( $file, $cabundlefile );
+                break;
+            default:
+                exit( 'Invalid download request' );
+        }
+        header( 'Content-Description: File Transfer' );
+        header( 'Content-Type: text/plain' );
+        header( 'Content-Length: ' . filesize( $file ) );
+        header( 'Content-Disposition: attachment; filename=' . basename( $file ) );
+        readfile( $file );
+        if ( file_exists( $file ) ) {
+            unlink( $file );
+        }
+        exit;
     }
 
     /**
@@ -373,8 +379,13 @@ class WPLE_Handler {
                 'l'       => 'low',
                 'unknown' => 'unknown',
             );
-            foreach ( $threats as $slug => $data ) {
-                $severity = ( array_key_exists( $data['severity'], $sevr ) ? $sevr[$data['severity']] : $data['severity'] );
+            $data = $threats;
+            $items = ( isset( $data['severity'] ) ? array($data) : $data );
+            foreach ( $items as $item ) {
+                if ( !is_array( $item ) || !isset( $item['severity'] ) ) {
+                    continue;
+                }
+                $severity = ( array_key_exists( $item['severity'], $sevr ) ? $sevr[$item['severity']] : $item['severity'] );
                 if ( $severity == 'high' ) {
                     $total++;
                 } else {

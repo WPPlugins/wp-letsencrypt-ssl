@@ -66,7 +66,7 @@
     },
     {
       content:
-        'Check out other awesome plugins from WP Encryption team:<br><br>1. <a href="https://wordpress.org/plugins/abilizen-ai-abilities/" target="_blank">AbiliZen</a> - Connect AI clients like Claude, ChatGPT, Codex, etc., with WordPress MCP and control which abilities are exposed to AI clients.<br><br>2. <a href="https://wordpress.org/plugins/inboxauth-email-authenticity/" target="_blank">InboxAuth</a> - Check who is sending fake emails from your domain and safeguard against email spoofing and phishing attacks.<br><br>3. <a href="https://wordpress.org/plugins/backup-bolt/" target="_blank">Backup Bolt</a> - One click backup and download your site to your local computer as zip file.',
+        'Check out other awesome plugins from WP Encryption team:<br><br>1. <a href="https://wordpress.org/plugins/abilizen-ai-abilities/" target="_blank" rel="noopener noreferrer">AbiliZen</a> - Connect AI clients like Claude, ChatGPT, Codex, etc., with WordPress MCP and control which abilities are exposed to AI clients.<br><br>2. <a href="https://wordpress.org/plugins/inboxauth-email-authenticity/" target="_blank" rel="noopener noreferrer">InboxAuth</a> - Check who is sending fake emails from your domain and safeguard against email spoofing and phishing attacks.<br><br>3. <a href="https://wordpress.org/plugins/backup-bolt/" target="_blank" rel="noopener noreferrer">Backup Bolt</a> - One click backup and download your site to your local computer as zip file.',
       title: "🎁 BONUS",
       target: "li.wp_encryption_login_security",
       order: 8,

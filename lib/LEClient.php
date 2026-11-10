@@ -146,9 +146,7 @@ class LEClient
         $this->connector = new LEConnector($this->log, $this->baseURL, $this->accountKeys, $this->sourceIp);
         $this->account = new LEAccount($this->connector, $this->log, $email, $this->accountKeys);
 
-        if ($this->log instanceof \Psr\Log\LoggerInterface) {
-            $this->log->info('LEClient finished constructing');
-        } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('LEClient finished constructing', 'function LEClient __construct');
+        if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('LEClient finished constructing', 'function LEClient __construct');
     }
 
 

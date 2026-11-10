@@ -239,12 +239,11 @@ class WPLE_Subdir_Challenge_Helper {
                 //there was a dash at beginning
             }
         }
-        file_put_contents( $chfile, sanitize_text_field( $content ) );
         header( 'Content-Description: File Transfer' );
         header( 'Content-Type: text/plain; charset=UTF-8' );
-        header( 'Content-Length: ' . filesize( $chfile ) );
-        header( 'Content-Disposition: attachment; filename=' . basename( $chfile ) );
-        readfile( $chfile );
+        header( 'Content-Length: ' . strlen( $content ) );
+        header( 'Content-Disposition: attachment; filename="' . basename( $chfile ) . '"' );
+        echo $content;
         exit;
     }
 

@@ -38,9 +38,15 @@ namespace WPLEClient\Exceptions;
 class LEAuthorizationException extends LEException
 {
   const NOCHALLENGEFOUNDEEXCEPTION  = 0x41;
+  const AUTHORIZATIONREQUESTEXCEPTION = 0x42;
 
   public static function NoChallengeFoundException($type, $identifier)
   {
     return new static(sprintf('No challenge found for type \'%s\' and identifier \'%s\'.', $type, $identifier), self::NOCHALLENGEFOUNDEEXCEPTION);
+  }
+
+  public static function AuthorizationRequestException($authorizationURL)
+  {
+    return new static(sprintf('Cannot load authorization \'%s\'.', $authorizationURL), self::AUTHORIZATIONREQUESTEXCEPTION);
   }
 }

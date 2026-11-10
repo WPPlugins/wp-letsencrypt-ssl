@@ -69,6 +69,8 @@ class LEConnectorException extends LEException
     {
         $statusCode = array_key_exists('status', $response) ? $response['status'] : 'unknown';
         $detail = (isset($response['body']) && isset($response['body']['detail'])) ? $response['body']['detail'] : '';
+        $statusCode = is_scalar($statusCode) ? htmlspecialchars((string) $statusCode, ENT_QUOTES, 'UTF-8') : 'unknown';
+        $detail = is_scalar($detail) ? htmlspecialchars((string) $detail, ENT_QUOTES, 'UTF-8') : '';
 
         if ($statusCode == 400) {
             update_option('wple_error', 400);
@@ -83,6 +85,6 @@ class LEConnectorException extends LEException
         }
 
 
-        return new static(sprintf("Invalid response: %s <b>(%s)</b>", $statusCode, $detail), self::INVALIDRESPONSEEXCEPTION, null, $response);
+        return new static(sprintf('Invalid response: %s (%s)', $statusCode, $detail), self::INVALIDRESPONSEEXCEPTION, null, $response);
     }
 }

@@ -42,12 +42,12 @@ class WPLE_Mscan
 
         $wordpressRoot = ABSPATH;
         $failedFiles = [];
-        $coreFiles = array_keys($checksums['checksums'][$version]);
+        $coreFiles = array_keys($checksums['checksums']);
 
         $ignorePaths = ['themes', 'plugins', '.well-known', '.htaccess', 'wp-config.php', 'uploads', 'languages'];
 
         // Check for modified or missing core files
-        foreach ($checksums['checksums'][$version] as $file => $expectedHash) {
+        foreach ($checksums['checksums'] as $file => $expectedHash) {
             // Skip if file path contains any of the ignore paths
             foreach ($ignorePaths as $ignore) {
                 if (strpos($file, $ignore) !== false) {

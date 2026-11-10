@@ -67,9 +67,7 @@ class LEAccount
         $this->log = $log;
 
         if (!file_exists($this->accountKeys['private_key']) or !file_exists($this->accountKeys['public_key'])) {
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('No account found, attempting to create account.');
-            } else if ($this->log >= LECLient::LOG_STATUS) LEFunctions::log('No account found, attempting to create account.', 'function LEAccount __construct');
+            if ($this->log >= LECLient::LOG_STATUS) LEFunctions::log('No account found, attempting to create account.', 'function LEAccount __construct');
 
             LEFunctions::RSAgenerateKeys(null, $this->accountKeys['private_key'], $this->accountKeys['public_key']);
             $this->connector->accountURL = $this->createLEAccount($email);
@@ -162,9 +160,7 @@ class LEAccount
             $this->initialIp = $post['body']['initialIp'];
             $this->createdAt = $post['body']['createdAt'];
             $this->status = $post['body']['status'];
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Account data updated.');
-            } else if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Account data updated.', 'function updateAccount');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Account data updated.', 'function updateAccount');
             return true;
         } else {
             return false;
@@ -197,9 +193,7 @@ class LEAccount
 
             $this->getLEAccountData();
 
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Account keys changed.');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Account keys changed.', 'function changeAccountKey');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Account keys changed.', 'function changeAccountKey');
             return true;
         } else {
             return false;
@@ -217,9 +211,7 @@ class LEAccount
         $post = $this->connector->post($this->connector->accountURL, $sign);
         if ($post['status'] === 200) {
             $this->connector->accountDeactivated = true;
-            if ($this->log instanceof \Psr\Log\LoggerInterface) {
-                $this->log->info('Account deactivated.');
-            } elseif ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Account deactivated.', 'function deactivateAccount');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('Account deactivated.', 'function deactivateAccount');
 
             return true;
         } else {

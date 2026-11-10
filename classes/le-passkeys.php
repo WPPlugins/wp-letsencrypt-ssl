@@ -8,6 +8,12 @@ if ( class_exists( 'WPLE_Passkeys' ) ) {
     return;
 }
 class WPLE_Passkeys {
+    private static function require_enabled() {
+        if ( !get_option( 'wple_passkeys' ) ) {
+            wp_send_json_error( 'Passkey feature is disabled.', 403 );
+        }
+    }
+
     public function __construct() {
         add_action( 'wp_ajax_wple_enable_passkey', [__CLASS__, 'wple_ajax_enable_passkey'] );
         add_action( 'wp_ajax_wple_remove_passkey', [__CLASS__, 'wple_ajax_remove_passkey'] );
@@ -22,6 +28,7 @@ class WPLE_Passkeys {
     }
 
     public static function wple_ajax_remove_passkey() {
+        self::require_enabled();
         // Remove a passkey
         // Use check_ajax_referer to validate nonce and avoid undefined index notices.
         check_ajax_referer( 'wple-rempasskey', '_wpnonce' );
@@ -72,8 +79,8 @@ class WPLE_Passkeys {
         exit( 'success' );
     }
 
-    public static function render_passkeys_table() {
-        $uid = get_current_user_id();
+    public static function render_passkeys_table( $user_id = 0 ) {
+        $uid = ( $user_id ? absint( $user_id ) : get_current_user_id() );
         if ( !$uid ) {
             return true;
         }
@@ -140,7 +147,7 @@ class WPLE_Passkeys {
         esc_html_e( 'WP Encryption - Passkeys', 'wp-letsencrypt-ssl' );
         ?></h2>
         <?php 
-        SELF::render_passkeys_table();
+        SELF::render_passkeys_table( $user->ID );
         ?>
         <table class="form-table">
             <tr>
@@ -173,6 +180,7 @@ class WPLE_Passkeys {
     }
 
     public static function ajax_get_register_options() {
+        self::require_enabled();
         if ( !wp_verify_nonce( $_REQUEST['nonce'] ?? '', 'wple-adminjs' ) ) {
             wp_send_json_error( 'Invalid nonce', 403 );
         }
@@ -182,7 +190,7 @@ class WPLE_Passkeys {
         }
         $ttl = 300;
         // seconds
-        $challenge = base64_encode( random_bytes( 32 ) );
+        $challenge = SELF::wple_b64url_encode( random_bytes( 32 ) );
         // Save challenge with expiry in user meta
         $meta = array(
             'challenge' => $challenge,
@@ -190,19 +198,19 @@ class WPLE_Passkeys {
         );
         update_user_meta( $uid, 'wple_registration_challenge', $meta );
         $user = get_userdata( $uid );
-        // Build options object. Client will convert base64 -> Uint8Array
+        // Build options object. Client will convert base64url -> Uint8Array.
         $options = array(
-            'challenge'        => $challenge,
-            'rp'               => array(
+            'challenge'              => $challenge,
+            'rp'                     => array(
                 'name' => get_bloginfo( 'name' ),
                 'id'   => wp_parse_url( home_url(), PHP_URL_HOST ),
             ),
-            'user'             => array(
-                'id'          => base64_encode( intval( $uid ) ),
+            'user'                   => array(
+                'id'          => SELF::wple_b64url_encode( (string) intval( $uid ) ),
                 'name'        => $user->user_login,
                 'displayName' => ( $user->display_name ?: $user->user_login ),
             ),
-            'pubKeyCredParams' => array(
+            'pubKeyCredParams'       => array(
                 array(
                     'type' => 'public-key',
                     'alg'  => -7,
@@ -213,8 +221,12 @@ class WPLE_Passkeys {
                     'alg'  => -257,
                 ),
             ),
-            'timeout'          => 60000,
-            'attestation'      => 'none',
+            'timeout'                => 60000,
+            'attestation'            => 'none',
+            'authenticatorSelection' => array(
+                'residentKey'      => 'required',
+                'userVerification' => 'preferred',
+            ),
         );
         // Exclude existing credentials
         $credRepo = new Credential_Repository();
@@ -235,6 +247,7 @@ class WPLE_Passkeys {
     }
 
     public static function ajax_register_passkey() {
+        self::require_enabled();
         if ( !wp_verify_nonce( $_POST['nonce'] ?? '', 'wple-adminjs' ) ) {
             wp_send_json_error( 'Invalid nonce', 403 );
         }
@@ -265,12 +278,18 @@ class WPLE_Passkeys {
         if ( !is_array( $clientData ) ) {
             wp_send_json_error( 'Invalid clientDataJSON', 400 );
         }
+        if ( empty( $clientData['challenge'] ) || !is_string( $clientData['challenge'] ) || !hash_equals( $meta['challenge'], $clientData['challenge'] ) ) {
+            wp_send_json_error( 'Client data challenge mismatch', 400 );
+        }
+        // Registration challenges are single-use.
+        delete_user_meta( $uid, 'wple_registration_challenge' );
         if ( ($clientData['type'] ?? '') !== 'webauthn.create' ) {
             wp_send_json_error( 'Invalid clientData type', 400 );
         }
-        $expected_origin = rtrim( home_url(), '/' );
-        $origin = rtrim( $clientData['origin'] ?? '', '/' );
-        if ( $origin !== $expected_origin && $origin !== rtrim( admin_url(), '/' ) ) {
+        $expected_origin = SELF::wple_get_origin( home_url() );
+        $admin_origin = SELF::wple_get_origin( admin_url() );
+        $origin = SELF::wple_get_origin( $clientData['origin'] ?? '' );
+        if ( $origin !== $expected_origin && $origin !== $admin_origin ) {
             wp_send_json_error( 'Invalid origin', 400 );
         }
         //attestation checks
@@ -338,7 +357,7 @@ class WPLE_Passkeys {
     // For anonymous users (login): key by a random token passed back by the client.
     static function wple_challenge_create_token( $type, $token ) {
         $raw = random_bytes( 32 );
-        set_transient( 'wple_' . $type . '_tok_' . $token, SELF::wple_b64url_encode( $raw ), 9000 );
+        set_transient( 'wple_' . $type . '_tok_' . sanitize_key( $token ), SELF::wple_b64url_encode( $raw ), 9000 );
         return SELF::wple_b64url_encode( $raw );
     }
 
@@ -354,27 +373,25 @@ class WPLE_Passkeys {
         return wp_parse_url( home_url(), PHP_URL_HOST );
     }
 
-    static function wple_ajax_login_options() {
-        check_ajax_referer( 'wple-loginjs', 'nonce' );
-        $user_login = ( isset( $_POST['user_login'] ) ? sanitize_text_field( $_POST['user_login'] ) : '' );
-        $allow_creds = array();
-        $lookup_user_id = 0;
-        if ( $user_login ) {
-            $u = get_user_by( 'login', $user_login );
-            if ( !$u ) {
-                $u = get_user_by( 'email', $user_login );
-            }
-            if ( $u ) {
-                $lookup_user_id = (int) $u->ID;
-                $credDB = new Credential_Repository();
-                foreach ( $credDB->get_user_credentials( $lookup_user_id ) as $c ) {
-                    $allow_creds[] = array(
-                        'type' => 'public-key',
-                        'id'   => $c['credential_id'],
-                    );
-                }
-            }
+    static function wple_get_origin( $url ) {
+        $parts = wp_parse_url( $url );
+        if ( !is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+            return '';
         }
+        $origin = $parts['scheme'] . '://' . $parts['host'];
+        if ( !empty( $parts['port'] ) ) {
+            $origin .= ':' . $parts['port'];
+        }
+        return $origin;
+    }
+
+    static function wple_ajax_login_options() {
+        self::require_enabled();
+        check_ajax_referer( 'wple-loginjs', 'nonce' );
+        // Do not look up the submitted username here. Returning a different
+        // allowCredentials list would disclose whether the username exists.
+        // Login is completed from the credential ID during verification.
+        $allow_creds = array();
         // Use a transient keyed to a random token stored client-side as well,
         // so anonymous users can also get a per-request challenge.
         $token = wp_generate_password( 32, false );
@@ -403,6 +420,7 @@ class WPLE_Passkeys {
     }
 
     static function wple_ajax_login_verify() {
+        self::require_enabled();
         check_ajax_referer( 'wple-loginjs', 'nonce' );
         $body = SELF::wple_get_json_body();
         $cred_id = ( isset( $body['credentialId'] ) ? sanitize_text_field( trim( $body['credentialId'] ) ) : '' );
@@ -549,8 +567,8 @@ class WPLE_Passkeys {
         if ( !$received || !hash_equals( $raw_challenge, $received ) ) {
             return false;
         }
-        $expected_origin = rtrim( home_url(), '/' );
-        $received_origin = rtrim( ( isset( $json['origin'] ) ? $json['origin'] : '' ), '/' );
+        $expected_origin = SELF::wple_get_origin( home_url() );
+        $received_origin = SELF::wple_get_origin( ( isset( $json['origin'] ) ? $json['origin'] : '' ) );
         if ( $received_origin !== $expected_origin ) {
             return false;
         }

@@ -80,7 +80,7 @@ if ( !class_exists( 'WPLE_Security' ) ) {
                 'rest_request_before_callbacks',
                 array($this, 'wple_rest_user_enumeration'),
                 10,
-                1
+                3
             );
         }
 
@@ -90,14 +90,17 @@ if ( !class_exists( 'WPLE_Security' ) ) {
             return $response;
         }
 
-        public function wple_rest_user_enumeration( $response ) {
-            $rest_route = ( !empty( $_GET['rest_route'] ) ? sanitize_text_field( $_GET['rest_route'] ) : (( empty( $_SERVER['REQUEST_URI'] ) ? '' : (string) parse_url( urldecode( sanitize_text_field( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) )) );
+        public function wple_rest_user_enumeration( $response, $handler = null, $request = null ) {
+            if ( !$request instanceof WP_REST_Request ) {
+                return $response;
+            }
+            $rest_route = $request->get_route();
             $rest_route = trim( $rest_route, '/' );
             if ( '' != $rest_route && !current_user_can( 'edit_others_posts' ) ) {
-                if ( preg_match( '/wp\\/v2\\/users$/i', $rest_route ) ) {
+                if ( preg_match( '/^wp\\/v2\\/users$/i', $rest_route ) ) {
                     $error = new WP_Error('wple_users_list_forbidden', 'Access to users list is forbidden');
                     $response = rest_ensure_response( $error );
-                } elseif ( preg_match( '/wp\\/v2\\/users\\/+(\\d+)$/i', $rest_route, $matches ) ) {
+                } elseif ( preg_match( '/^wp\\/v2\\/users\\/+(\\d+)$/i', $rest_route, $matches ) ) {
                     $id = ( empty( $matches ) ? 0 : (int) $matches[1] );
                     if ( get_current_user_id() !== $id ) {
                         $error = new WP_Error('wple_user_details_forbidden', 'Access to user details is forbidden', array(
@@ -143,8 +146,8 @@ if ( !class_exists( 'WPLE_Security' ) ) {
          * 
          * @param boolean $disallow
          */
-        public function wple_disallow_file_edit( $disallow = 'true' ) {
-            $disallow = sanitize_text_field( $disallow );
+        public function wple_disallow_file_edit( $disallow = true ) {
+            $disallow = ( filter_var( $disallow, FILTER_VALIDATE_BOOLEAN ) ? 'true' : 'false' );
             $conf = ABSPATH . "wp-config.php";
             if ( is_writable( $conf ) ) {
                 $config = file_get_contents( ABSPATH . "wp-config.php" );
@@ -152,7 +155,7 @@ if ( !class_exists( 'WPLE_Security' ) ) {
                     $newconfig = preg_replace( "/^([\r\n\t ]*)(\\<\\?)(php)?/i", "<?php " . "\n" . "define('DISALLOW_FILE_EDIT', {$disallow});" . "\n", $config );
                 } else {
                     //already defined
-                    $newconfig = preg_replace( "/define\\(['\"]DISALLOW_FILE_EDIT.*\\)/i", "define('DISALLOW_FILE_EDIT', {$disallow})", $config );
+                    $newconfig = preg_replace( "/^[\t ]*define\\s*\\(\\s*['\"]DISALLOW_FILE_EDIT['\"]\\s*,.*?\\)\\s*;?[\t ]*\$/mi", "define('DISALLOW_FILE_EDIT', {$disallow});", $config );
                 }
                 file_put_contents( ABSPATH . "wp-config.php", $newconfig );
             }
@@ -236,7 +239,7 @@ if ( !class_exists( 'WPLE_Security' ) ) {
          * Deny php execution in uploads folder
          */
         public function wple_deny_php_in_uploads( $enable = true ) {
-            $uploads_htaccess = ABSPATH . 'wp-content/uploads/.htaccess';
+            $uploads_htaccess = trailingslashit( wp_upload_dir()['basedir'] ) . '.htaccess';
             if ( $enable ) {
                 $rules = "#BEGIN WP_ENCRYPTION_SECURITY" . "\n" . "<Files *.php>" . "\n" . "deny from all" . "\n" . "</Files>" . "\n" . "# END WP_ENCRYPTION_SECURITY" . "\n";
                 $backup = '';
@@ -289,7 +292,7 @@ if ( !class_exists( 'WPLE_Security' ) ) {
          * security score section render
          * 
          * @since 7.8.0
-         * @return html
+         * @return string
          */
         public static function wple_security_score() {
             $scorecard = array(
@@ -410,8 +413,8 @@ if ( !class_exists( 'WPLE_Security' ) ) {
                     if ( is_wp_error( $gethead ) ) {
                         return 0;
                     }
-                    $privatearray = $gethead['headers']->getAll();
-                    if ( isset( $privatearray['location'] ) && untrailingslashit( $privatearray['location'] ) == 'https://' . $rootdomain ) {
+                    $location = wp_remote_retrieve_header( $gethead, 'location' );
+                    if ( $location && untrailingslashit( $location ) == 'https://' . $rootdomain ) {
                         return 1;
                     }
                     $opts = get_option( 'wple_opts' );
@@ -435,8 +438,7 @@ if ( !class_exists( 'WPLE_Security' ) ) {
                         'timeout'     => 10,
                     ) );
                     if ( !is_wp_error( $gethead ) ) {
-                        $privatearray = $gethead['headers']->getAll();
-                        if ( isset( $privatearray['strict-transport-security'] ) ) {
+                        if ( wp_remote_retrieve_header( $gethead, 'strict-transport-security' ) ) {
                             return 2;
                         }
                     }
