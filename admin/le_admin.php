@@ -233,7 +233,7 @@ class WPLE_Admin {
             delete_option( 'wple_plan_choose' );
             update_option( 'wple_version', WPLE_PLUGIN_VER );
         } else {
-            if ( version_compare( get_option( 'wple_version' ), '7.8.8.2', '<=' ) ) {
+            if ( version_compare( get_option( 'wple_version' ), '8.0.0.0', '<=' ) ) {
                 delete_option( 'wple_plan_choose' );
                 update_option( 'wple_version', WPLE_PLUGIN_VER );
             }
@@ -1353,7 +1353,7 @@ class WPLE_Admin {
         </div>';
         }
         $html .= '</div>';
-        $html .= WPLE_Trait::wple_other_plugins_popup();
+        $html .= WPLE_Trait::wple_popup_on_success();
     }
 
     public function wple_expert_block( &$html, $spmode = 0 ) {

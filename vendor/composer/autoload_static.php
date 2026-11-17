@@ -4,27 +4,45 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit8743cf05928ea2a577faad8d8c2c3982
+class ComposerStaticInit5c5e28ba29e2d20c2746d67e1ddac44d
 {
     public static $prefixLengthsPsr4 = array (
-        'W' => 
+        'W' =>
         array (
             'WPLEClient\\' => 11,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'WPLEClient\\' => 
+        'WPLEClient\\' =>
         array (
             0 => __DIR__ . '/../..' . '/lib',
         ),
     );
 
+    public static $classMap = array (
+        'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'WPLEClient\\Exceptions\\LEAccountException' => __DIR__ . '/../..' . '/lib/Exceptions/LEAccountException.php',
+        'WPLEClient\\Exceptions\\LEAuthorizationException' => __DIR__ . '/../..' . '/lib/Exceptions/LEAuthorizationException.php',
+        'WPLEClient\\Exceptions\\LEClientException' => __DIR__ . '/../..' . '/lib/Exceptions/LEClientException.php',
+        'WPLEClient\\Exceptions\\LEConnectorException' => __DIR__ . '/../..' . '/lib/Exceptions/LEConnectorException.php',
+        'WPLEClient\\Exceptions\\LEException' => __DIR__ . '/../..' . '/lib/Exceptions/LEException.php',
+        'WPLEClient\\Exceptions\\LEFunctionsException' => __DIR__ . '/../..' . '/lib/Exceptions/LEFunctionsException.php',
+        'WPLEClient\\Exceptions\\LEOrderException' => __DIR__ . '/../..' . '/lib/Exceptions/LEOrderException.php',
+        'WPLEClient\\LEAccount' => __DIR__ . '/../..' . '/lib/LEAccount.php',
+        'WPLEClient\\LEAuthorization' => __DIR__ . '/../..' . '/lib/LEAuthorization.php',
+        'WPLEClient\\LEClient' => __DIR__ . '/../..' . '/lib/LEClient.php',
+        'WPLEClient\\LEConnector' => __DIR__ . '/../..' . '/lib/LEConnector.php',
+        'WPLEClient\\LEFunctions' => __DIR__ . '/../..' . '/lib/LEFunctions.php',
+        'WPLEClient\\LEOrder' => __DIR__ . '/../..' . '/lib/LEOrder.php',
+    );
+
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit8743cf05928ea2a577faad8d8c2c3982::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit8743cf05928ea2a577faad8d8c2c3982::$prefixDirsPsr4;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit5c5e28ba29e2d20c2746d67e1ddac44d::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit5c5e28ba29e2d20c2746d67e1ddac44d::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit5c5e28ba29e2d20c2746d67e1ddac44d::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -3645,6 +3645,136 @@ p.wple-scan-insecure-site a {
   color: #3858e9;
 }
 
+.wple-ssl-success-popup .wple-other-plugins-popup-content {
+  width: 1024px;
+  text-align: center;
+}
+
+.wple-ssl-success-popup h2 {
+  text-transform: none !important;
+}
+
+.wple-ssl-success-popup h2 {
+  text-align: center !important;
+  font-size: 30px !important;
+}
+
+.wple-ssl-success-popup .wple-other-plugins-popup-header {
+  justify-content: center;
+}
+
+.wple-ssl-success-popup p {
+  font-size: 19px;
+  margin: 10px 0 40px;
+}
+
+table.wple-success-popup-deal {
+  border-collapse: collapse;
+  margin: 0 auto 30px;
+}
+
+table.wple-success-popup-deal th, table.wple-success-popup-deal td {
+  border: 1px solid #ccc;
+  padding: 15px 20px;
+}
+
+table.wple-success-popup-deal thead th {
+  min-width: 200px;
+  font-size: 18px;
+  line-height: 30px;
+  font-weight: 500;
+  padding-bottom: 10px;
+}
+
+.wple-ssl-success-popup .wple-other-plugins-popup-inner {
+  text-align: center;
+}
+
+table.wple-success-popup-deal thead th del {
+  padding: 0 5px;
+  color: #aaa;
+}
+
+th.wple-success-pro-col {
+  position: relative;
+  overflow: hidden;
+}
+
+th.wple-success-pro-col:before {
+  content: "POPULAR";
+  position: absolute;
+  background: #0d9f0d;
+  font-size: 11px;
+  padding: 0 10px;
+  color: #ddd;
+  line-height: 20px;
+  right: 0;
+  top: 0;
+  border-radius: 0 0 0 5px;
+}
+
+table.wple-success-popup-deal tbody td:nth-child(3) {
+  font-weight: 500;
+}
+
+button.wple-other-plugins-popup-buy {
+  background: none;
+}
+
+button.wple-other-plugins-popup-buy a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+  padding: 10px 25px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: linear-gradient(45deg, #1c7bc9, #2585d3);
+  border-radius: 5px;
+}
+
+.wple-success-popup-cta button {
+  border: none;
+  margin: 0 5px !important;
+}
+
+.wple-success-popup-cta {
+  display: flex;
+  align-content: center;
+  justify-content: center;
+}
+
+button.wple-other-plugins-popup-buy a:hover {
+  background: linear-gradient(45deg, #1672bd, #2585d3);
+}
+
+div#wple-other-plugins-popup .wple-close-popup {
+  float: right;
+  font-size: 21px;
+  color: #ddd;
+  margin: -20px -15px 0px;
+  cursor: pointer;
+}
+
+div#wple-other-plugins-popup .wple-close-popup:hover {
+  color: #ccc;
+}
+
+.wple-success-popup-cta button.wple-other-plugins-popup-close-btn {
+  /* background: none; */
+  /* padding: 0 !important; */
+  width: 120px;
+  color: #666;
+}
+
+table.wple-success-popup-deal tbody small {
+  font-weight: 400;
+  max-width: 250px;
+  display: block;
+  color: #666;
+  letter-spacing: 0.3px;
+  margin-top: 3px;
+}
+
 @media (max-width: 991px) {
   div#wple-ssl-health > div {
     width: auto !important;
@@ -4278,6 +4408,10 @@ div#quick-pricing-table .pricing-btn-block a {
   /* display: inline-block; */
   border-radius: 5px;
   /* margin: 15px 5px; */
+}
+
+.free-pricing-col .pricing-btn-block {
+  margin-top: auto !important;
 }
 
 .wplepricingcol ul li:last-child {

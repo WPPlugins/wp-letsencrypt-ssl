@@ -67,7 +67,7 @@ class LEAccount
         $this->log = $log;
 
         if (!file_exists($this->accountKeys['private_key']) or !file_exists($this->accountKeys['public_key'])) {
-            if ($this->log >= LECLient::LOG_STATUS) LEFunctions::log('No account found, attempting to create account.', 'function LEAccount __construct');
+            if ($this->log >= LEClient::LOG_STATUS) LEFunctions::log('No account found, attempting to create account.', 'function LEAccount __construct');
 
             LEFunctions::RSAgenerateKeys(null, $this->accountKeys['private_key'], $this->accountKeys['public_key']);
             $this->connector->accountURL = $this->createLEAccount($email);

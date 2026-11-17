@@ -1242,7 +1242,109 @@ class WPLE_Trait {
             if (opopup) {
                 opopup.classList.add(\'active\');
             }
-        }, 5000);
+        }, 2500);
+        </script>
+        ';
+        return $html;
+    }
+
+    public static function wple_popup_on_success() {
+        $html = '<div id="wple-other-plugins-popup" class="wple-ssl-success-popup">
+            <div class="wple-other-plugins-popup-content">
+            <div class="wple-confetti" aria-hidden="true"></div>
+            <span class="wple-close-popup" onclick="document.getElementById(\'wple-other-plugins-popup\').classList.remove(\'active\');">&times;</span>
+            <div class="wple-other-plugins-popup-header">
+                <h2>Kudos! Your site is now HTTPS secured 🎉</h2>
+            </div>
+            <p>Here\'s an exclusive 20% OFF WP Encryption PRO, just for you.</p>
+            <div class="wple-other-plugins-popup-inner">
+                    <table class="wple-success-popup-deal">
+                        <thead>
+                            <tr>
+                                <th style=" border: none; visibility: hidden;">Feature</th>
+                                <th>FREE</th>
+                                <th class="wple-success-pro-col">PRO<br><del>$29</del><large>$23</large><small>/yr</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>Domain verification</th>
+                                <td>Manual</td>
+                                <td>Automatic</td>
+                            </tr>
+                            <tr>
+                                <th>SSL installation</th>
+                                <td>Manual</td>
+                                <td>Automatic</td>
+                            </tr>
+                            <tr>
+                                <th>SSL renewal<br><small>SSL has to be renewed every 90 days</small></th>
+                                <td>Manual</td>
+                                <td>Automatic</td>
+                            </tr>
+                            <tr>
+                                <th>Wildcard support<br><small>Cover all sub-domains with one SSL certificate</small></th>
+                                <td>No</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <th>Multisite support</th>
+                                <td>No</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <th>Security features<br><small>Passkeys, Instant security notifications, Advanced security and headers</small></th>
+                                <td>Limited</td>
+                                <td>All features</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <style>
+                        .wple-ssl-success-popup .wple-other-plugins-popup-content { position: relative; overflow: visible; }
+                        .wple-confetti { position: absolute; left: 50%; bottom: 20px; width: 0; height: 0; pointer-events: none; z-index: 10; }
+                        .wple-confetti-piece { position: absolute; display: block; width: 8px; height: 14px; background: var(--confetti-color); opacity: 0; animation: wple-confetti-blast 2.2s cubic-bezier(.15,.75,.35,1) var(--confetti-delay) forwards; }
+                        @keyframes wple-confetti-blast {
+                            0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+                            100% { opacity: 0; transform: translate(var(--confetti-x), var(--confetti-y)) rotate(var(--confetti-rotation)); }
+                        }
+                    </style>
+                <div class="wple-success-popup-cta">
+                    <button class="wple-other-plugins-popup-close-btn" onclick="document.getElementById(\'wple-other-plugins-popup\').classList.remove(\'active\');">Maybe Later</button>
+                    <button class="wple-other-plugins-popup-buy"><a href="' . admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=annual&pricing_id=7965&currency=usd&coupon=GOPRO' ) . '">Claim 20% Off</a></button>
+                </div>
+            </div>
+            </div>
+        </div>
+        <script>
+        (function() {
+            var container = document.querySelector("#wple-other-plugins-popup .wple-confetti");
+            if (!container || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                return;
+            }
+
+            var colors = ["#2271b1", "#46b450", "#fcb900", "#d63638", "#826eb4", "#00a0d2"];
+            for (var i = 0; i < 48; i++) {
+                var piece = document.createElement("span");
+                piece.className = "wple-confetti-piece";
+                piece.style.setProperty("--confetti-color", colors[i % colors.length]);
+                piece.style.setProperty("--confetti-x", ((Math.random() * 360) - 180) + "px");
+                piece.style.setProperty("--confetti-y", (-120 - (Math.random() * 180)) + "px");
+                piece.style.setProperty("--confetti-rotation", ((Math.random() * 900) - 450) + "deg");
+                piece.style.setProperty("--confetti-delay", (Math.random() * 0.25) + "s");
+                container.appendChild(piece);
+            }
+
+            setTimeout(function() {
+                container.remove();
+            }, 4000);
+        }());
+
+        setTimeout(function() {
+            var opopup = document.getElementById(\'wple-other-plugins-popup\');
+            if (opopup) {
+                opopup.classList.add(\'active\');
+            }
+        }, 1500);
         </script>
         ';
         return $html;
