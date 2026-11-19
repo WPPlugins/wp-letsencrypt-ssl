@@ -103,7 +103,6 @@ class WPLE_Admin {
         add_action( 'wple_ssl_reminder_notice', [$this, 'wple_start_show_reminder'] );
         //hide default pricing page for non-premium
         add_action( 'admin_head', [$this, 'wple_hide_default_pricing'] );
-        add_filter( 'fs_uninstall_reasons_wp-letsencrypt-ssl', [$this, 'wple_oneyearprom'], 1 );
         add_action( 'wple_init_ssllabs', [$this, 'wple_initialize_ssllabs'] );
         add_action( 'wple_init_panels_check', [$this, 'wple_deeper_check_panels'] );
         //7.8.7.2 //ran after 5secs of activating plugin

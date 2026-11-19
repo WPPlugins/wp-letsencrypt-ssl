@@ -19,7 +19,7 @@ class WPLE_Handler {
         add_action( 'admin_init', [$this, 'admin_init_handlers'], 1 );
         add_action( 'wple_init_vulnerability_scan', [$this, 'wple_run_vulnerability_scan'] );
         add_action( 'wple_init_malware_scan', [$this, 'wple_run_malware_scan'] );
-        add_action( 'wp_ajax_wple_interests_survey', [$this, 'wple_interests_survey'] );
+        ///add_action('wp_ajax_wple_interests_survey', [$this, 'wple_interests_survey']);
     }
 
     public function admin_init_handlers() {
@@ -415,18 +415,18 @@ class WPLE_Handler {
         }
     }
 
-    public function wple_interests_survey() {
-        if ( !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nc'] ) ), 'wple-survey' ) || !current_user_can( 'manage_options' ) ) {
-            echo 'Unauthorized request!';
-            exit;
-        }
-        $interests = ( isset( $_POST['data'] ) ? json_decode( wp_unslash( $_POST['data'] ), false ) : array() );
-        $interests = array_map( 'sanitize_text_field', $interests );
-        update_option( 'wple_survey_interests', json_encode( $interests ) );
-        ///WPLE_Trait::wple_logger("Survey: " . json_encode($interests) . "\n", 'info', 'a', false);
-        delete_transient( 'wple_survey_pending' );
-        echo 1;
-        exit;
-    }
-
+    // public function wple_interests_survey()
+    // {
+    //     if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nc'])), 'wple-survey') || !current_user_can('manage_options')) {
+    //         echo 'Unauthorized request!';
+    //         exit();
+    //     }
+    //     $interests = isset($_POST['data']) ? json_decode(wp_unslash($_POST['data']), false) : array();
+    //     $interests = array_map('sanitize_text_field', $interests);
+    //     update_option('wple_survey_interests', json_encode($interests));
+    //     ///WPLE_Trait::wple_logger("Survey: " . json_encode($interests) . "\n", 'info', 'a', false);
+    //     delete_transient('wple_survey_pending');
+    //     echo 1;
+    //     exit();
+    // }
 }

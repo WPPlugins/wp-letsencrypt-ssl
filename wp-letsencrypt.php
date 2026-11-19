@@ -7,7 +7,7 @@
  * Plugin Name:       WP Encryption - One Click SSL & Force HTTPS
  * Plugin URI:        https://wpencryption.com
  * Description:       Secure your WordPress site with free SSL certificate and force HTTPS. Enable HTTPS padlock. Just activating this plugin won't help! - Please run the SSL install form of WP Encryption found on left panel. Enjoy the NEW Advanced security features including malware scan, vulnerability scan, file integrity monitoring, security hardening & more.
- * Version:           8.0.0.1
+ * Version:           8.0.0.2
  * Author:            WP Encryption SSL
  * Author URI:        https://wpencryption.com
  * License:           GNU General Public License v3.0
@@ -80,7 +80,7 @@ if ( function_exists( 'wple_fs' ) ) {
  * Definitions
  */
 if ( !defined( 'WPLE_PLUGIN_VER' ) ) {
-    define( 'WPLE_PLUGIN_VER', '8.0.0.1' );
+    define( 'WPLE_PLUGIN_VER', '8.0.0.2' );
 }
 if ( !defined( 'WPLE_BASEE' ) ) {
     define( 'WPLE_BASEE', plugin_basename( __FILE__ ) );
@@ -256,57 +256,71 @@ if ( !class_exists( 'WPLE_Passkeys' ) ) {
  * @param array $reasons Default uninstall reasons.
  * @return array Modified uninstall reasons.
  */
-function wple_freemius_uninstall_reasons(  $reasons  ) {
-    // Clear existing default reasons if you want a completely custom list
-    $reasons = array();
-    // Add a custom reason
-    $reasons[] = array(
-        'id'                => 'what-is-ssl',
-        'text'              => 'I don\'t understand what SSL is',
-        'input_type'        => '',
-        'input_placeholder' => '',
-    );
-    $reasons[] = array(
-        'id'                => 'could-not-install-ssl',
-        'text'              => 'SSL generated but could not be installed',
-        'input_type'        => '',
-        'input_placeholder' => '',
-    );
-    $reasons[] = array(
-        'id'                => 'want-to-upload-ssl',
-        'text'              => 'I want to upload my own SSL certificate',
-        'input_type'        => '',
-        'input_placeholder' => '',
-    );
-    $reasons[] = array(
-        'id'                => 'want-force-https',
-        'text'              => 'Already have SSL, I just want to force HTTPS',
-        'input_type'        => '',
-        'input_placeholder' => '',
-    );
-    $reasons[] = array(
-        'id'                => 'plugin-crashed-site',
-        'text'              => 'I got a critical error on screen',
-        'input_type'        => 'textarea',
-        'input_placeholder' => 'Please elaborate on the error you encountered, including any error messages. It will help us a lot in improving the plugin and assisting you better.',
-    );
-    $reasons[] = array(
-        'id'                => 'missing-feature',
-        'text'              => 'Missing specific feature',
-        'input_type'        => 'textarea',
-        'input_placeholder' => 'Your feedback will help us improve the plugin.',
-    );
-    $reasons[] = array(
-        'id'                => 'other-reason',
-        'text'              => 'Other',
-        'input_type'        => 'textarea',
-        'input_placeholder' => 'Please specify your reason for uninstalling. Your feedback is valuable to us.',
-    );
-    return array(
-        'long-term'                                   => $reasons,
-        'short-term'                                  => $reasons,
-        'non-registered-and-non-anonymous-short-term' => $reasons,
-    );
-}
+if ( !function_exists( 'wple_freemius_uninstall_reasons' ) ) {
+    function wple_freemius_uninstall_reasons(  $reasons  ) {
+        // Clear existing default reasons if you want a completely custom list
+        $reasons = array();
+        // Add a custom reason
+        $reasons[] = array(
+            'id'                => 1,
+            'text'              => 'I don\'t understand what SSL is',
+            'input_type'        => '',
+            'input_placeholder' => '',
+        );
+        $reasons[] = array(
+            'id'                => 2,
+            'text'              => 'SSL generated but could not be installed',
+            'input_type'        => '',
+            'input_placeholder' => '',
+        );
+        $reasons[] = array(
+            'id'                => 3,
+            'text'              => 'I want to upload my own SSL certificate',
+            'input_type'        => '',
+            'input_placeholder' => '',
+        );
+        $reasons[] = array(
+            'id'                => 5,
+            'text'              => 'Already have SSL, I just want to force HTTPS',
+            'input_type'        => '',
+            'input_placeholder' => '',
+        );
+        $reasons[] = array(
+            'id'                => 4,
+            'text'              => 'I got a critical error on screen',
+            'input_type'        => 'textarea',
+            'input_placeholder' => 'Please elaborate on the error you encountered, including any error messages. It will help us a lot in improving the plugin and assisting you better.',
+        );
+        $reasons[] = array(
+            'id'                => 8,
+            'text'              => 'My card was declined while upgrading to Pro',
+            'input_type'        => '',
+            'input_placeholder' => '',
+        );
+        $reasons[] = array(
+            'id'                => 6,
+            'text'              => 'Missing specific feature',
+            'input_type'        => 'textarea',
+            'input_placeholder' => 'Your feedback will help us improve the plugin.',
+        );
+        $reasons[] = array(
+            'id'                => 7,
+            'text'              => 'Other',
+            'input_type'        => 'textarea',
+            'input_placeholder' => 'Please specify your reason for uninstalling. Your feedback is valuable to us.',
+        );
+        $reasons[] = array(
+            'id'                => 20,
+            'text'              => '<a href="' . admin_url( '/admin.php?page=wp_encryption_security' ) . '" style="text-align: center;display: block;"><img src="' . WPLE_URL . 'admin/assets/wp-encryption-uninstall.png" width="450"/></a>',
+            'input_type'        => '',
+            'input_placeholder' => 'oneyearssl',
+        );
+        return array(
+            'long-term'                                   => $reasons,
+            'short-term'                                  => $reasons,
+            'non-registered-and-non-anonymous-short-term' => $reasons,
+        );
+    }
 
+}
 wple_fs()->add_filter( 'uninstall_reasons', 'wple_freemius_uninstall_reasons' );

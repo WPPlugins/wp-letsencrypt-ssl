@@ -164,8 +164,8 @@ class WPLE_Core {
                 $PRO .= 'SG ';
             }
             $PRO .= $cpanel;
-            $interests_survey = get_option( 'wple_survey_interests' );
-            $this->wple_log( '<b>' . WPLE_PLUGIN_VER . ' ' . $PRO . ' - ' . esc_html( site_url() ) . ' - ' . esc_html( $storage ) . ' (' . esc_html( $interests_survey ) . ')</b>', 'success', 'w' );
+            $active_since = ( get_option( 'wple_activate' ) ? date( 'dmY', get_option( 'wple_activate' ) ) : '' );
+            $this->wple_log( '<b>' . WPLE_PLUGIN_VER . ' ' . $PRO . ' - ' . esc_html( site_url() ) . ' - ' . esc_html( $storage ) . ' (' . esc_html( $active_since ) . ')</b>', 'success', 'w' );
             $this->wple_log( "Domain covered:\n" . json_encode( $this->domains ) . "\n" );
         }
         //since v6.6
