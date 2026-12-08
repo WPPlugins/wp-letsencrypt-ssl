@@ -143,7 +143,7 @@ class WPLE_Trait {
         <li><a href="' . admin_url( '/admin.php?page=wp_encryption_howto_videos' ) . '"><span class="dashicons dashicons-video-alt3"></span> ' . esc_html__( 'Videos', 'wp-letsencrypt-ssl' ) . '</a></li>
         <li><a href="' . admin_url( '/admin.php?page=wp_encryption_ssl_health' ) . '"><span class="dashicons dashicons-heart"></span> ' . esc_html__( 'SSL Health', 'wp-letsencrypt-ssl' ) . '</a></li>
         <li><a href="' . admin_url( '/admin.php?page=wp_encryption_security' ) . '"><span class="dashicons dashicons-visibility"></span> ' . esc_html__( 'Security', 'wp-letsencrypt-ssl' ) . '</a></li>';
-        ///$html .= '<li><a href="https://wordpress.org/support/plugin/wp-letsencrypt-ssl/#new-topic-0" target="_blank" rel="nofollow"><span class="dashicons dashicons-sos"></span> ' . esc_html__('Support', 'wp-letsencrypt-ssl') . '</a></li>';
+        $html .= '<li><a href="https://wordpress.org/support/plugin/wp-letsencrypt-ssl/#new-topic-0" target="_blank" rel="nofollow"><span class="dashicons dashicons-sos"></span> ' . esc_html__( 'Support', 'wp-letsencrypt-ssl' ) . '</a></li>';
         $html .= '</ul></div>';
     }
 
@@ -1164,11 +1164,11 @@ class WPLE_Trait {
 
     public static function wple_other_plugins_popup( $weekly_once = false ) {
         if ( $weekly_once ) {
-            if ( get_transient( 'wple_other_plugins_popup_shown' ) ) {
+            $last_shown = (int) get_option( 'wple_other_plugins_popup_shown', 0 );
+            if ( $last_shown > time() - WEEK_IN_SECONDS ) {
                 return '';
-            } else {
-                set_transient( 'wple_other_plugins_popup_shown', true, WEEK_IN_SECONDS );
             }
+            update_option( 'wple_other_plugins_popup_shown', time() );
         }
         $html = '<div id="wple-other-plugins-popup">
             <div class="wple-other-plugins-popup-content">

@@ -433,6 +433,7 @@
       dataType: "text",
       data: {
         action: "wple_validate_ssl",
+        nc: SCAN.nc,
       },
       beforeSend: function () {
         $this.find("span").show();
@@ -556,22 +557,26 @@
     });
   });
 
-  $(document).on("click", ".wple-dynamic-admin-notice .notice-dismiss", function (e) {
-    e.preventDefault();
+  $(document).on(
+    "click",
+    ".wple-dynamic-admin-notice .notice-dismiss",
+    function (e) {
+      e.preventDefault();
 
-    jQuery.ajax({
-      method: "POST",
-      url: ajaxurl,
-      dataType: "text",
-      data: {
-        action: "wple_dismiss_notice",
-        context: "dynamic_admin_notice",
-      },
-      success: function () {
-        $(".wple-dynamic-admin-notice").fadeOut("slow");
-      },
-    });
-  });
+      jQuery.ajax({
+        method: "POST",
+        url: ajaxurl,
+        dataType: "text",
+        data: {
+          action: "wple_dismiss_notice",
+          context: "dynamic_admin_notice",
+        },
+        success: function () {
+          $(".wple-dynamic-admin-notice").fadeOut("slow");
+        },
+      });
+    },
+  );
 
   function copycert(elem) {
     var element = document.querySelector(elem);

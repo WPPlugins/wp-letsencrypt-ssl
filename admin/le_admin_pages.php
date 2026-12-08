@@ -741,17 +741,16 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
                 'advanced_security'   => 20,
             );
             $scoredefinitions = array(
-                'valid_ssl'           => 'Valid SSL Certificate exists (<a href="' . get_site_url() . '/wp-admin/admin.php?page=wp_encryption">Install SSL Now</a>).',
-                'ssl_redirect'        => 'HTTP to HTTPS redirect enabled (<a href="' . get_site_url() . '/wp-admin/admin.php?page=wp_encryption_force_https">Enable Redirection</a>)',
-                'mixed_content_fixer' => 'Mixed content fixer enabled',
-                'hsts'                => 'HSTS Strict Transport header enabled',
-                'security_headers'    => 'Important security headers enabled',
-                'httponly_cookies'    => 'HttpOnly secure cookies enabled',
-                'ssl_monitoring'      => 'SSL monitoring enabled',
-                'tls_version'         => 'TLS version up-to-date',
-                'ssl_auto_renew'      => 'SSL certificate is set to auto renew (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
-                'advanced_security'   => 'Advanced security headers enabled (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
-                'improve_security'    => 'Improve security with WP Encryption Pro (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
+                'valid_ssl'         => 'Valid SSL Certificate exists (<a href="' . get_site_url() . '/wp-admin/admin.php?page=wp_encryption">Install SSL Now</a>).',
+                'ssl_redirect'      => 'HTTP to HTTPS redirect enabled (<a href="' . get_site_url() . '/wp-admin/admin.php?page=wp_encryption_force_https">Enable Redirection</a>)',
+                'hsts'              => 'HSTS Strict Transport header enabled',
+                'security_headers'  => 'Important security headers enabled',
+                'httponly_cookies'  => 'HttpOnly secure cookies enabled',
+                'ssl_monitoring'    => 'SSL monitoring enabled',
+                'tls_version'       => 'TLS version up-to-date',
+                'ssl_auto_renew'    => 'SSL certificate is set to auto renew (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
+                'advanced_security' => 'Advanced security headers enabled (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
+                'improve_security'  => 'Improve security with WP Encryption Pro (<a href="https://wpencryption.com/?utm_source=wordpress&utm_medium=score&utm_campaign=wpencryption#pricing">Premium</a>)',
             );
             $score = 0;
             $featurelist = '<ul>';
@@ -844,7 +843,7 @@ if ( !class_exists( 'WPLE_SubAdmin' ) ) {
                 ],
                 'Enable Mixed Content Fixer'     => [
                     'key'  => 'mixed_content_fixer',
-                    'desc' => 'Fixes basic mixed content issues like images, urls, stylesheets, etc.,',
+                    'desc' => 'The Mixed Content Fixer buffers the entire webpage, scans and replaces insecure HTTP URLs, and then outputs the modified page, This can slightly affect page performance. Use this as last option. We recommend running Mixed Content Scanner and fix any found issues manually instead of using this option',
                 ],
                 'Enable HttpOnly Secure Cookies' => [
                     'key'  => 'httponly_cookies',

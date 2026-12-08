@@ -233,7 +233,7 @@ class WPLE_Admin {
             delete_option( 'wple_plan_choose' );
             update_option( 'wple_version', WPLE_PLUGIN_VER );
         } else {
-            if ( version_compare( get_option( 'wple_version' ), '7.8.7.5', '<=' ) ) {
+            if ( version_compare( get_option( 'wple_version' ), '7.8.8.0', '<=' ) ) {
                 delete_option( 'wple_plan_choose' );
                 update_option( 'wple_version', WPLE_PLUGIN_VER );
             }
@@ -802,7 +802,7 @@ class WPLE_Admin {
           <li>6. ' . sprintf( __( 'Please wait few minutes and click on %sEnable HTTPS Now%s button', 'wp-letsencrypt-ssl' ), '<strong>', '</strong>' ) . '</li>
         </ul>
 
-        <div class="wple-install-automatically"><a href="https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=install" target="_blank">INSTALL SSL AUTOMATICALLY (PRO)</a></div>
+        <!--<div class="wple-install-automatically"><a href="https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=install" target="_blank">INSTALL SSL AUTOMATICALLY (PRO)</a></div>-->
         
         </div>
         </div>  

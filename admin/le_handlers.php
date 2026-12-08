@@ -35,6 +35,9 @@ class WPLE_Handler {
 
     public function wple_auto_handler() {
         if ( isset( $_GET['wpleauto'] ) ) {
+            if ( !current_user_can( 'manage_options' ) ) {
+                exit( 'Unauthorized request' );
+            }
             if ( get_option( 'wple_order_refreshed' ) ) {
                 delete_option( 'wple_order_refreshed' );
             }
@@ -104,7 +107,27 @@ class WPLE_Handler {
             // }
             ///$reverter = uniqid('wple');
             $savedopts = get_option( 'wple_opts' );
-            $savedopts['force_ssl'] = 1;
+            //7.8.8.2
+            if ( is_writable( ABSPATH . '.htaccess' ) ) {
+                $htaccess = file_get_contents( ABSPATH . '.htaccess' );
+                if ( stripos( $htaccess, 'WP_Encryption_Force_SSL' ) === false ) {
+                    $getrules = WPLE_Trait::compose_htaccess_rules();
+                    //also updates siteurl and home url to https
+                    $wpruleset = "# BEGIN WordPress";
+                    if ( strpos( $htaccess, $wpruleset ) !== false ) {
+                        $newhtaccess = str_replace( $wpruleset, $getrules . $wpruleset, $htaccess );
+                    } else {
+                        $newhtaccess = $htaccess . $getrules;
+                    }
+                    ///insert_with_markers(ABSPATH . '.htaccess', '', $newhtaccess);
+                    file_put_contents( ABSPATH . '.htaccess', $newhtaccess );
+                    $savedopts['force_ssl'] = 2;
+                    //htaccess redirect
+                }
+            } else {
+                $savedopts['force_ssl'] = 1;
+                //wp redirect with buffers
+            }
             ///$savedopts['revertnonce'] = $reverter;
             ///WPLE_Trait::wple_send_reverter_secret($reverter);
             update_option( 'wple_opts', $savedopts );

@@ -74,28 +74,28 @@ class WPLE_Subdir_Challenge_Helper {
         //     </div>
         //   </div>';
         //   } else {
-        // $upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd');
-        // if (!$havecPanel) {
-        //     $upgradeurl = admin_url('/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=annual&pricing_id=7965&currency=usd');
-        // }
-        $upgradeurl = 'https://wpencryption.com/?utm_campaign=wpencryption&utm_source=wordpress&utm_medium=verify';
-        // $output .= '<div class="wple-error-firewall">
-        //     <div>
-        //     <img src="' . WPLE_URL . 'admin/assets/firewall-shield-pro.png"/>
-        //     </div>
-        //     <div class="wple-upgrade-features">
-        //     <span><b>Automatic</b><br>Domain Verification</span>
-        //     <span><b>Wildcard</b><br>SSL Support</span>
-        //     <span><b>Automatic</b><br>SSL Installation</span>
-        //     <span><b>Automatic</b><br>SSL Renewal</span>
-        //     <!--<span><b>Automatic</b><br>Content Delivery Network</span>
-        //     <span><b>Website</b><br>Security</span>-->
-        //     <a href="' . $upgradeurl . '">UPGRADE</a>
-        //     </div>
-        // </div>';
-        $output .= '<div class="wple-verify-automatic">
-            <a href="' . esc_url( $upgradeurl ) . '" target="_blank">VERIFY AUTOMATICALLY (PRO)</a>
+        $upgradeurl = admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=lifetime&pricing_id=7965&currency=usd' );
+        if ( !$havecPanel ) {
+            $upgradeurl = admin_url( '/admin.php?page=wp_encryption-pricing&checkout=true&billing_cycle_selector=responsive_list&plan_id=8210&plan_name=pro&billing_cycle=annual&pricing_id=7965&currency=usd' );
+        }
+        $output .= '<div class="wple-error-firewall">
+
+                <div>
+                <img src="' . WPLE_URL . 'admin/assets/firewall-shield-pro.png"/>
+                </div>
+                <div class="wple-upgrade-features">
+                <span><b>Automatic</b><br>Domain Verification</span>
+                <span><b>Wildcard</b><br>SSL Support</span>
+                <span><b>Automatic</b><br>SSL Installation</span>
+                <span><b>Automatic</b><br>SSL Renewal</span>          
+                <!--<span><b>Automatic</b><br>Content Delivery Network</span>
+                <span><b>Website</b><br>Security</span>-->          
+                <a href="' . $upgradeurl . '">UPGRADE</a>
+                </div>
             </div>';
+        // $output .= '<div class="wple-verify-automatic">
+        // <a href="' . esc_url($upgradeurl) . '" target="_blank">VERIFY AUTOMATICALLY (PRO)</a>
+        // </div>';
         // }
         return $output;
     }
